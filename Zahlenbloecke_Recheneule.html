@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zahlenblöcke &amp; Recheneule</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { touch-action: manipulation; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(180deg, #cdeffd 0%, #e9f8ff 55%, #fdf3c0 100%);
+    min-height: 100vh;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #app { max-width: 900px; margin: 0 auto; padding: 12px 14px 50px; }
+
+  /* ---------- Topbar ---------- */
+  .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .tb-title { flex: 1; font-size: 22px; font-weight: bold; color: #0f172a; }
+  .tb-right { display: flex; gap: 8px; align-items: center; }
+  .starbar { font-size: 20px; font-weight: bold; background: #fff; border-radius: 999px; padding: 4px 12px; border: 2px solid #f59e0b; white-space: nowrap; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    background: #fff; border: 3px solid #cbd5e1; border-radius: 16px;
+    font-family: inherit; font-size: 22px; padding: 10px 18px; cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.12); transition: transform 0.1s;
+  }
+  .btn:active { transform: scale(0.95); box-shadow: none; }
+  .btn.icon { font-size: 22px; padding: 6px 12px; }
+  .btn.big { font-size: 26px; padding: 14px 26px; background: #fde047; border-color: #ca8a04; }
+  .btn.opt { font-size: 26px; min-width: 72px; padding: 12px 16px; }
+  .btn.right { background: #86efac; border-color: #16a34a; }
+  .btn.wrong { animation: shake 0.4s; background: #fca5a5; border-color: #dc2626; }
+
+  /* ---------- Home ---------- */
+  .home-title { font-size: 34px; font-weight: bold; text-align: center; margin-top: 8px; color: #0f172a; }
+  .home-sub { text-align: center; font-size: 18px; color: #475569; margin-bottom: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 10px; }
+  .gcard {
+    background: #fff; border-radius: 22px; border: 4px solid #ccc; padding: 16px 10px;
+    cursor: pointer; text-align: center; transition: transform 0.15s;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.08);
+  }
+  .gcard:hover { transform: translateY(-4px) scale(1.02); }
+  .gcard .em { font-size: 52px; }
+  .gcard .gname { font-size: 20px; font-weight: bold; margin-top: 4px; color: #0f172a; }
+  .gcard .gnote { font-size: 14px; color: #64748b; margin-top: 2px; }
+  .gcard .gstars { font-size: 16px; font-weight: bold; margin-top: 8px; color: #b45309; }
+  .foot { text-align: center; color: #64748b; font-size: 14px; margin-top: 24px; line-height: 1.5; }
+
+  /* ---------- Owl ---------- */
+  .owlwrap { display: flex; align-items: center; gap: 12px; margin: 8px 0 14px; }
+  .owl { font-size: 56px; animation: bob 2.6s ease-in-out infinite; }
+  .bubble {
+    flex: 1; background: #fff; border: 3px solid #f59e0b; border-radius: 18px;
+    padding: 10px 16px; font-size: 20px; min-height: 58px; color: #1e293b;
+  }
+  .bubble.pop { animation: pop 0.25s; }
+
+  /* ---------- Level bar ---------- */
+  .lvlbar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 6px 0 2px; }
+  .lvlbtn {
+    border-radius: 999px; padding: 8px 14px; font-size: 16px; font-family: inherit;
+    background: #fff; border: 2px solid #cbd5e1; cursor: pointer;
+  }
+  .lvlbtn.active { background: #fde047; border-color: #ca8a04; font-weight: bold; }
+
+  /* ---------- Task & equation ---------- */
+  .task { font-size: 24px; text-align: center; margin: 12px 0; color: #0f172a; }
+  .big-eq { font-size: 44px; text-align: center; font-weight: bold; color: #1e293b; margin: 10px 0; }
+  .center { text-align: center; margin: 16px 0; }
+  .opts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .pad { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; max-width: 580px; margin: 14px auto; }
+  .key { font-size: 24px; padding: 12px 0; }
+  .explain {
+    background: #fff; border: 3px solid #6366f1; border-radius: 18px;
+    padding: 16px; font-size: 20px; text-align: center; margin: 10px 0; line-height: 1.5;
+  }
+
+  /* ---------- Game 1: Blöcke & Zahlenhaus ---------- */
+  .blocks { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0; }
+  .block {
+    width: 56px; height: 56px; border-radius: 12px; background: #f97316; border: 3px solid #c2610f;
+    cursor: pointer; box-shadow: 0 4px 0 #c2610f; transition: all 0.15s;
+  }
+  .block.sel { background: #3b82f6; border-color: #1d4ed8; box-shadow: 0 4px 0 #1d4ed8; transform: translateY(-5px); }
+  .house { width: 260px; margin: 12px auto; }
+  .roof { background: #f97316; color: #fff; font-size: 34px; font-weight: bold; text-align: center; padding: 8px; border-radius: 16px 16px 0 0; }
+  .rooms { display: flex; }
+  .room { flex: 1; background: #fef9c3; border: 3px solid #f97316; border-top: none; font-size: 34px; text-align: center; padding: 18px 0; }
+  .room.q { color: #94a3b8; }
+  .room + .room { border-left: none; }
+
+  /* ---------- Game 2: Zahlenstrahl ---------- */
+  .nline { position: relative; margin: 44px 6px 6px; }
+  .nline::before { content: ""; position: absolute; top: 16px; height: 4px; background: #334155; border-radius: 2px; }
+  .nline.small::before { left: calc(100% / 22); right: calc(100% / 22); }
+  .nline.big::before { left: calc(100% / 42); right: calc(100% / 42); }
+  .ticks { display: flex; justify-content: space-between; position: relative; }
+  .tick { flex: 1; text-align: center; cursor: pointer; padding: 6px 0 2px; }
+  .tick .mark { display: block; width: 4px; height: 22px; background: #334155; margin: 0 auto; border-radius: 2px; }
+  .tick .num { display: block; font-size: 19px; margin-top: 4px; font-weight: bold; color: #0f172a; }
+  .tick.hidden-num .num { visibility: hidden; }
+  .tick.right .num { color: #16a34a; }
+  .tick.wrong .num { color: #dc2626; }
+  .hopper { position: absolute; top: -34px; font-size: 38px; transform: translateX(-50%); transition: left 0.3s; pointer-events: none; }
+
+  /* ---------- Game 3: Abakus ---------- */
+  .abakus { background: #fff7ed; border: 4px solid #92400e; border-radius: 20px; padding: 14px; max-width: 340px; margin: 12px auto; }
+  .rods { display: flex; justify-content: center; gap: 40px; }
+  .rod { text-align: center; }
+  .rod-label { font-size: 16px; color: #92400e; font-weight: bold; margin-bottom: 6px; }
+  .beads { display: flex; flex-direction: column-reverse; gap: 6px; }
+  .bead {
+    width: 48px; height: 32px; border-radius: 14px; background: #e7e5e4;
+    border: 3px solid #a8a29e; cursor: pointer; transition: all 0.15s;
+  }
+  .bead.on { background: #ef4444; border-color: #991b1b; transform: scale(1.06); }
+
+  /* ---------- Game 4: Rechenwege ---------- */
+  .waycards { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+  .waycard {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: #fff; border: 3px solid #6366f1; border-radius: 18px;
+    padding: 14px 18px; font-size: 18px; font-family: inherit; cursor: pointer; min-width: 140px;
+    box-shadow: 0 4px 0 rgba(99,102,241,0.3); transition: transform 0.12s;
+  }
+  .waycard:hover { transform: translateY(-3px); }
+  .waycard .wem { font-size: 38px; }
+  .waycard .wname { font-weight: bold; color: #3730a3; }
+
+  /* ---------- Game 5: Bilder-Rätsel ---------- */
+  .scene {
+    position: relative; height: 300px; background: #fff; border-radius: 20px;
+    border: 3px dashed #cbd5e1; margin: 10px 0; overflow: hidden;
+  }
+  .item { position: absolute; font-size: 40px; cursor: pointer; transition: transform 0.12s; line-height: 1; }
+  .item.counted { transform: scale(1.15); }
+  .badge {
+    position: absolute; top: -12px; right: -12px; background: #16a34a; color: #fff;
+    font-size: 14px; font-weight: bold; border-radius: 999px; padding: 1px 6px;
+  }
+
+  /* ---------- Game 6: Muster ---------- */
+  .pattern-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+  .pcell { font-size: 36px; padding: 4px 10px; background: #fff; border-radius: 12px; border: 2px solid #e2e8f0; font-weight: bold; }
+  .pcell.q { border-style: dashed; border-color: #0ea5e9; color: #0ea5e9; }
+  .pcell.right { border-color: #16a34a; color: #16a34a; }
+
+  /* ---------- Effekte ---------- */
+  .shake { animation: shake 0.4s; }
+  .confetti { position: fixed; top: -40px; animation: fall 1.7s ease-in forwards; pointer-events: none; z-index: 99; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  @keyframes fall { to { transform: translateY(105vh) rotate(300deg); opacity: 0.6; } }
+
+  @media (max-width: 520px) {
+    .pad { grid-template-columns: repeat(6, 1fr); }
+    .big-eq { font-size: 36px; }
+    .owl { font-size: 44px; }
+    .bubble { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+
+/* ================= Helfer ================= */
+var app = document.getElementById("app");
+function $(sel) { return document.querySelector(sel); }
+function el(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
+function seqStr(a, b) { var r = []; for (var v = a; v <= b; v++) r.push(v); return r.join(", "); }
+
+/* ================= Zustand & Sterne ================= */
+var S = { screen: "home", stars: {}, levels: {}, muted: false };
+try { S.stars = JSON.parse(localStorage.getItem("zbre_stars") || "{}") || {}; } catch (e) {}
+try { S.levels = JSON.parse(localStorage.getItem("zbre_levels") || "{}") || {}; } catch (e) {}
+try { S.muted = localStorage.getItem("zbre_muted") === "1"; } catch (e) {}
+function persist() {
+  try {
+    localStorage.setItem("zbre_stars", JSON.stringify(S.stars));
+    localStorage.setItem("zbre_levels", JSON.stringify(S.levels));
+    localStorage.setItem("zbre_muted", S.muted ? "1" : "0");
+  } catch (e) {}
+}
+function totalStars() { var t = 0; for (var k in S.stars) t += S.stars[k]; return t; }
+function addStar(gameId) {
+  S.stars[gameId] = (S.stars[gameId] || 0) + 1;
+  persist();
+  updateStarBar();
+}
+function updateStarBar() { var s = $(".starbar"); if (s) s.innerHTML = "⭐ " + totalStars(); }
+
+/* ================= Sound ================= */
+var audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    try { audioCtx.resume().catch(function () {}); } catch (e) {}
+  }
+}
+function tone(freq, start, dur, type, vol) {
+  if (!audioCtx) return;
+  try {
+    var o = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.15, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(start); o.stop(start + dur + 0.05);
+  } catch (e) {}
+}
+function sfx(name) {
+  if (S.muted) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  var t = audioCtx.currentTime;
+  if (name === "click") tone(660, t, 0.05, "triangle", 0.1);
+  else if (name === "good") { tone(523, t, 0.12, "sine", 0.16); tone(659, t + 0.1, 0.16, "sine", 0.16); }
+  else if (name === "star") { tone(784, t, 0.09, "sine", 0.16); tone(988, t + 0.08, 0.09, "sine", 0.16); tone(1175, t + 0.16, 0.2, "sine", 0.16); }
+  else if (name === "bad") tone(200, t, 0.18, "sawtooth", 0.06);
+  else if (name === "hop") tone(880, t, 0.05, "sine", 0.08);
+  else if (name === "fanfare") {
+    [523, 659, 784, 1047].forEach(function (f, i) { tone(f, t + i * 0.12, 0.18, "triangle", 0.16); });
+  }
+}
+
+/* ================= Vorlesen (TTS) ================= */
+function speakText(text) {
+  if (S.muted) return;
+  try {
+    if (!window.speechSynthesis) return;
+    var clean = text
+      .replace(/−/g, " minus ").replace(/\+/g, " plus ").replace(/=/g, " ist gleich ").replace(/\?/g, "")
+      .replace(/[^\p{L}\p{N}\p{Z}]/gu, "").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(clean);
+    u.lang = "de-DE";
+    u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ================= Eule ================= */
+function owlBox() {
+  var w = el("div", "owlwrap");
+  w.appendChild(el("div", "owl", "🦉"));
+  var b = el("div", "bubble", "");
+  b.id = "bubble";
+  w.appendChild(b);
+  return w;
+}
+function say(text) {
+  var b = $("#bubble");
+  if (b) {
+    b.classList.remove("pop");
+    void b.offsetWidth;
+    b.innerHTML = text;
+    b.classList.add("pop");
+  }
+  speakText(text);
+}
+
+/* ================= Konfetti ================= */
+function confetti() {
+  var ems = ["✨", "⭐", "🎉", "🌟", "💫"];
+  for (var i = 0; i < 16; i++) {
+    var s = el("span", "confetti", pick(ems));
+    s.style.left = (5 + Math.random() * 90) + "%";
+    s.style.animationDelay = (Math.random() * 0.3) + "s";
+    s.style.fontSize = (18 + Math.random() * 22) + "px";
+    document.body.appendChild(s);
+    (function (node) { setTimeout(function () { node.remove(); }, 2000); })(s);
+  }
+}
+
+/* ================= Topbar ================= */
+function topbar(title) {
+  var bar = el("div", "topbar");
+  var home = el("button", "btn icon", "🏠");
+  home.title = "Zurück zum Start";
+  home.onclick = function () { sfx("click"); showHome(); };
+  bar.appendChild(home);
+  bar.appendChild(el("div", "tb-title", title || ""));
+  var right = el("div", "tb-right");
+  right.appendChild(el("span", "starbar", "⭐ " + totalStars()));
+  var mute = el("button", "btn icon", S.muted ? "🔇" : "🔊");
+  mute.title = "Ton an/aus";
+  mute.onclick = function () {
+    S.muted = !S.muted;
+    persist();
+    mute.innerHTML = S.muted ? "🔇" : "🔊";
+    if (S.muted) { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} }
+    else sfx("click");
+  };
+  right.appendChild(mute);
+  bar.appendChild(right);
+  return bar;
+}
+
+/* ================= Spiele-Liste ================= */
+var GAMES = [
+  { id: "zerlege", em: "🧱", name: "Zerlege-Insel", flag: "🇸🇬", note: "Zahlen zerlegen wie in Singapur", levels: ["Blöcke tippen", "Zahlenhaus", "Verliebte Zahlen"] },
+  { id: "strahl", em: "🐸", name: "Zahlenstrahl-Sprünge", flag: "🇳🇱", note: "Springen wie in den Niederlanden", levels: ["bis 10", "bis 20", "leerer Strahl"] },
+  { id: "abakus", em: "🔴", name: "Abakus-Abenteuer", flag: "🇯🇵", note: "Perlen schieben wie in Japan", levels: ["bis 9", "bis 20", "Zehnerübergang"] },
+  { id: "talks", em: "💭", name: "Recheneules Fragerunde", flag: "🇺🇸", note: "Wege erklären wie in den USA", levels: ["bis 10", "über die 10", "Minus"] },
+  { id: "riddle", em: "🖼️", name: "Bilder-Rätsel", flag: "🇺🇸", note: "Erst schätzen, dann zählen", levels: ["4 bis 6", "7 bis 10", "Fünfer-Reihen"] },
+  { id: "muster", em: "🔵", name: "Muster-Legemeister", flag: "🌍", note: "Muster fortsetzen", levels: ["einfach", "knifflig", "Zahlen"] }
+];
+
+/* ================= Startseite ================= */
+function showHome() {
+  S.screen = "home";
+  app.innerHTML = "";
+  app.appendChild(topbar(""));
+  var head = el("div");
+  head.appendChild(el("div", "home-title", "🦉 Zahlenblöcke &amp; Recheneule"));
+  head.appendChild(el("div", "home-sub", "Mathe-Spiele für die 1. Klasse"));
+  app.appendChild(head);
+  app.appendChild(owlBox());
+  var grid = el("div", "grid");
+  GAMES.forEach(function (g) {
+    var c = el("div", "gcard");
+    c.style.borderColor = g.color || "#94a3b8";
+    c.innerHTML =
+      '<div class="em">' + g.em + "</div>" +
+      '<div class="gname">' + g.name + "</div>" +
+      '<div class="gnote">' + g.flag + " " + g.note + "</div>" +
+      '<div class="gstars">⭐ ' + (S.stars[g.id] || 0) + "</div>";
+    c.onclick = function () { sfx("click"); showGame(g); };
+    grid.appendChild(c);
+  });
+  app.appendChild(grid);
+  app.appendChild(el("div", "foot",
+    "Ideen aus aller Welt: Number Bonds (Singapur 🇸🇬), leerer Zahlenstrahl (Niederlande 🇳🇱), Soroban (Japan 🇯🇵), Number Talks und Schätz-Rätsel (USA 🇺🇸), Muster (Lehrplan Klasse 1)."));
+  say("Hallo! Ich bin die Recheneule. Such dir ein Spiel aus!");
+}
+
+/* ================= Spiel-Bildschirm ================= */
+var currentGame = null;
+var currentLevel = 1;
+var okInLevel = 0;
+
+function showGame(g) {
+  S.screen = "game";
+  currentGame = g;
+  currentLevel = S.levels[g.id] || 1;
+  okInLevel = 0;
+  app.innerHTML = "";
+  app.appendChild(topbar(g.em + " " + g.name));
+  var lvl = el("div", "lvlbar");
+  g.levels.forEach(function (name, i) {
+    var b = el("button", "lvlbtn", (i + 1) + "⭐ " + name);
+    if (i + 1 === currentLevel) b.classList.add("active");
+    b.onclick = function () {
+      sfx("click");
+      currentLevel = i + 1;
+      S.levels[g.id] = i + 1;
+      persist();
+      okInLevel = 0;
+      showGame(g);
+    };
+    lvl.appendChild(b);
+  });
+  app.appendChild(lvl);
+  app.appendChild(owlBox());
+  var area = el("div");
+  area.id = "area";
+  app.appendChild(area);
+  ROUNDS[g.id](currentLevel);
+}
+function newRound() {
+  var area = $("#area");
+  if (!area || S.screen !== "game" || !currentGame) return;
+  area.innerHTML = "";
+  ROUNDS[currentGame.id](currentLevel);
+}
+
+function success(gameId, msg, delayMs) {
+  okInLevel++;
+  addStar(gameId);
+  sfx("good");
+  if (msg) say(msg);
+  var g = currentGame, lv = currentLevel;
+  var big = okInLevel >= 5;
+  if (big) {
+    okInLevel = 0;
+    confetti();
+    sfx("fanfare");
+    say("🎉 5 Sterne gesammelt! Du bist ein echter Mathe-Star!");
+  }
+  setTimeout(function () {
+    if (S.screen === "game" && currentGame === g && currentLevel === lv) newRound();
+  }, big ? 2800 : (delayMs || 1500));
+}
+
+function fail(msg) {
+  sfx("bad");
+  say(msg || "Fast! Probier es nochmal. 💪");
+  var a = $("#area");
+  if (a) { a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake"); }
+}
+
+/* ================= Zahlen-Pad ================= */
+function makePad(min, max, cb) {
+  var pad = el("div", "pad");
+  for (var v = min; v <= max; v++) {
+    (function (val) {
+      var k = el("button", "btn key", String(val));
+      k.onclick = function () { sfx("click"); cb(val); };
+      pad.appendChild(k);
+    })(v);
+  }
+  return pad;
+}
+
+/* ================= Spiel 1: Zerlege-Insel ================= */
+function roundZerlege(level) {
+  var area = $("#area");
+  var locked = false;
+
+  if (level === 1) {
+    var n = rnd(3, 10);
+    var sel = {};
+    area.appendChild(el("div", "task", "Zerlege die <b>" + n + "</b>! Tippe Blöcke an."));
+    var row = el("div", "blocks");
+    var blocks = [];
+    for (var i = 0; i < n; i++) {
+      (function (idx) {
+        var b = el("div", "block");
+        b.onclick = function () {
+          if (locked) return;
+          sfx("click");
+          sel[idx] = !sel[idx];
+          b.classList.toggle("sel", !!sel[idx]);
+        };
+        blocks.push(b);
+        row.appendChild(b);
+      })(i);
+    }
+    area.appendChild(row);
+    var btn = el("button", "btn big", "Fertig! ✅");
+    btn.onclick = function () {
+      if (locked) return;
+      var k = 0;
+      for (var j in sel) if (sel[j]) k++;
+      if (k === 0 || k === n) {
+        fail("Tippe ein paar Blöcke an, aber nicht alle! 😉");
+        return;
+      }
+      locked = true;
+      var m = n - k;
+      area.appendChild(el("div", "big-eq", k + " + " + m + " = " + n));
+      success("zerlege", k + " und " + m + " sind zusammen " + n + ". Super zerlegt! 🧱");
+    };
+    var wrap = el("div", "center");
+    wrap.appendChild(btn);
+    area.appendChild(wrap);
+    say("Tippe Blöcke an, um die " + n + " zu zerlegen!");
+
+  } else if (level === 2) {
+    var n2 = rnd(5, 10), k2 = rnd(1, n2 - 1), r = n2 - k2;
+    area.appendChild(el("div", "task", "Welche Zahl fehlt im Zahlenhaus?"));
+    var house = el("div", "house");
+    house.innerHTML =
+      '<div class="roof">' + n2 + "</div>" +
+      '<div class="rooms"><div class="room">' + k2 + '</div><div class="room q">?</div></div>';
+    area.appendChild(house);
+    var opts = shuffle([r].concat(shuffle(range(0, n2)).filter(function (x) { return x !== r; }).slice(0, 3)));
+    var orow = el("div", "opts");
+    opts.forEach(function (o) {
+      var b = el("button", "btn opt", String(o));
+      b.onclick = function () {
+        if (locked) return;
+        if (o === r) {
+          locked = true;
+          b.classList.add("right");
+          house.querySelector(".q").innerHTML = String(r);
+          house.querySelector(".q").classList.remove("q");
+          success("zerlege", k2 + " und " + r + " sind zusammen " + n2 + "! 🏠");
+        } else {
+          b.classList.add("wrong");
+          setTimeout(function () { b.classList.remove("wrong"); }, 700);
+          fail("Schau: Es sollen " + n2 + " sein. " + k2 + " sind schon im Haus.");
+        }
+      };
+      orow.appendChild(b);
+    });
+    area.appendChild(orow);
+    say("Im Dach steht die Zahl. Eine Zahl im Haus fehlt!");
+
+  } else {
+    var a = rnd(1, 9), b2 = 10 - a;
+    var first = Math.random() < 0.5;
+    var eq = first ? (a + " + ? = 10") : ("? + " + a + " = 10");
+    area.appendChild(el("div", "task", "Die Zahlen zur 10 sind verliebt! 💕"));
+    area.appendChild(el("div", "big-eq", eq));
+    var pad = makePad(0, 10, function (v) {
+      if (locked) return;
+      if (v === b2) {
+        locked = true;
+        pad.style.pointerEvents = "none";
+        area.appendChild(el("div", "big-eq", "💕 " + a + " + " + b2 + " = 10"));
+        success("zerlege", a + " und " + b2 + " passen zusammen! Verliebte Zahlen! 💕");
+      } else {
+        fail("Wie viel fehlt bis zur 10? Zeig mit den Fingern! ✋");
+      }
+    });
+    area.appendChild(pad);
+    say("Welche Zahl passt zu " + a + "? Zusammen ergibt es die 10!");
+  }
+}
+
+/* ================= Spiel 2: Zahlenstrahl ================= */
+function roundStrahl(level) {
+  var area = $("#area");
+  var max = level === 1 ? 10 : 20;
+  var s, a, op, target;
+  if (level === 1) {
+    s = rnd(0, 6);
+    if (s >= 3 && Math.random() < 0.4) { op = "-"; a = rnd(1, 3); target = s - a; }
+    else { op = "+"; a = rnd(1, 4); target = s + a; }
+  } else if (level === 2) {
+    s = rnd(2, 18);
+    if (s >= 6 && Math.random() < 0.4) { op = "-"; a = rnd(1, 5); target = s - a; }
+    else {
+      op = "+"; a = rnd(1, 5); target = s + a;
+      if (target > 20) { op = "-"; a = rnd(1, 5); target = s - a; }
+    }
+  } else {
+    s = rnd(0, 10); op = "+"; a = rnd(2, 8); target = s + a;
+  }
+  var locked = false;
+  area.appendChild(el("div", "task",
+    "Der Frosch startet bei <b>" + s + "</b>. Springe <b>" + (op === "+" ? "+" : "−") + a + "</b>! Tippe auf das Ziel. 🐸"));
+  var line = el("div", "nline " + (max === 10 ? "small" : "big"));
+  var ticks = el("div", "ticks");
+  var cells = [];
+  for (var v = 0; v <= max; v++) {
+    (function (val) {
+      var t = el("div", "tick" + (level === 3 && val % 10 !== 0 ? " hidden-num" : ""));
+      t.innerHTML = '<span class="mark"></span><span class="num">' + val + "</span>";
+      t.onclick = function () { if (!locked) check(val); };
+      cells.push(t);
+      ticks.appendChild(t);
+    })(v);
+  }
+  line.appendChild(ticks);
+  var hopper = el("div", "hopper", "🐸");
+  line.appendChild(hopper);
+  area.appendChild(line);
+
+  function place(v) {
+    var c = cells[v];
+    hopper.style.left = (c.offsetLeft + c.offsetWidth / 2) + "px";
+  }
+  requestAnimationFrame(function () { place(s); });
+
+  function check(val) {
+    if (val === target) {
+      locked = true;
+      sfx("good");
+      var steps = [];
+      if (op === "+") { for (var p = s + 1; p <= target; p++) steps.push(p); }
+      else { for (var q = s - 1; q >= target; q--) steps.push(q); }
+      steps.forEach(function (p, i) {
+        setTimeout(function () { place(p); sfx("hop"); }, 260 * (i + 1));
+      });
+      setTimeout(function () {
+        cells[target].classList.add("right");
+        if (level === 3) {
+          cells.forEach(function (c) {
+            var nm = c.querySelector(".num");
+            if (nm) nm.style.visibility = "visible";
+          });
+        }
+        var txt = op === "+" ? (s + " + " + a + " = " + target) : (s + " − " + a + " = " + target);
+        success("strahl", txt + "! Genau richtig gesprungen! 🐸", 260 * steps.length + 1200);
+      }, 260 * steps.length + 250);
+    } else {
+      cells[val].classList.add("wrong");
+      setTimeout(function () { cells[val].classList.remove("wrong"); }, 700);
+      fail("Fast! Zähl die Sprünge: " + a + (op === "+" ? " vorwärts." : " zurück."));
+    }
+  }
+  say(level === 3
+    ? "Der Zahlenstrahl ist leer! Nur 0, 10 und 20 stehen da. Wo landet der Frosch?"
+    : "Tippe auf die Zahl, wo der Frosch landet!");
+}
+
+/* ================= Spiel 3: Abakus ================= */
+function roundAbakus(level) {
+  var area = $("#area");
+  var mode, target = 0, sumA = 0, sumB = 0;
+  if (level === 1) {
+    mode = "build";
+    target = rnd(1, 9);
+  } else if (level === 2) {
+    mode = Math.random() < 0.5 ? "build" : "read";
+    target = mode === "build" ? rnd(10, 20) : rnd(0, 20);
+  } else {
+    if (Math.random() < 0.65) {
+      mode = "sum";
+      do { sumA = rnd(4, 9); sumB = rnd(4, 9); } while (sumA + sumB <= 10);
+      target = sumA + sumB;
+    } else {
+      mode = "read";
+      target = rnd(0, 20);
+    }
+  }
+  var showTens = level > 1;
+  var state = { t: 0, o: 0 };
+  if (mode === "read") { state.t = Math.floor(target / 10); state.o = target % 10; }
+
+  var taskTxt;
+  if (mode === "build") taskTxt = "Baue die Zahl <b>" + target + "</b>! Schiebe die Perlen.";
+  else if (mode === "sum") taskTxt = "<b>" + sumA + " + " + sumB + "</b> = ? Baue das Ergebnis!";
+  else taskTxt = "Welche Zahl zeigen die Perlen?";
+  area.appendChild(el("div", "task", taskTxt));
+
+  var ab = el("div", "abakus");
+  var rods = el("div", "rods");
+  function makeRod(label, total) {
+    var rod = el("div", "rod");
+    rod.appendChild(el("div", "rod-label", label));
+    var beads = el("div", "beads");
+    var arr = [];
+    var cur = label === "10er" ? state.t : state.o;
+    for (var i = 0; i < total; i++) {
+      (function (idx) {
+        var b = el("div", "bead" + (idx < cur ? " on" : ""));
+        b.onclick = function () {
+          sfx("click");
+          var c = label === "10er" ? state.t : state.o;
+          var nc = idx < c ? idx : idx + 1;
+          if (label === "10er") state.t = nc; else state.o = nc;
+          arr.forEach(function (bb, j) { bb.classList.toggle("on", j < nc); });
+        };
+        arr.push(b);
+        beads.appendChild(b);
+      })(i);
+    }
+    rod.appendChild(beads);
+    return rod;
+  }
+  if (showTens) rods.appendChild(makeRod("10er", 2));
+  rods.appendChild(makeRod("1er", 9));
+  ab.appendChild(rods);
+  area.appendChild(ab);
+
+  if (mode === "read") {
+    var opts = shuffle([target].concat(shuffle(range(0, 20)).filter(function (x) { return x !== target; }).slice(0, 3)));
+    var row = el("div", "opts");
+    var locked = false;
+    opts.forEach(function (v) {
+      var b = el("button", "btn opt", String(v));
+      b.onclick = function () {
+        if (locked) return;
+        if (v === target) {
+          locked = true;
+          b.classList.add("right");
+          success("abakus", "Das ist die " + target + "! 🎉");
+        } else {
+          b.classList.add("wrong");
+          setTimeout(function () { b.classList.remove("wrong"); }, 700);
+          fail("Zähl erst die 10er, dann die 1er!");
+        }
+      };
+      row.appendChild(b);
+    });
+    area.appendChild(row);
+    say("Zähl die Perlen: erst die 10er, dann die 1er!");
+  } else {
+    var btn = el("button", "btn big", "Fertig! ✅");
+    btn.onclick = function () {
+      var val = state.t * 10 + state.o;
+      if (val === target) {
+        var msg;
+        if (mode === "sum") {
+          var r1 = 10 - sumA;
+          msg = sumA + " plus " + r1 + " ist 10, dann noch " + (sumB - r1) + " mehr: " + target + "! 🎉";
+        } else {
+          msg = "Das ist die " + target + "! 🎉";
+        }
+        success("abakus", msg);
+      } else {
+        fail("Schau nochmal: " + state.t + " Zehner und " + state.o + " Einer sind " + val + ". Du brauchst " + target + ".");
+      }
+    };
+    var c = el("div", "center");
+    c.appendChild(btn);
+    area.appendChild(c);
+    say(mode === "sum"
+      ? "Erst im Kopf rechnen, dann bauen: " + sumA + " plus " + sumB + "!"
+      : "Schiebe Perlen: erst die 10er, dann die 1er!");
+  }
+}
+
+/* ================= Spiel 4: Recheneules Fragerunde ================= */
+function waysSum(a, b) {
+  var sum = a + b;
+  var ways = [];
+  ways.push({
+    em: "✋", name: "Weitergezählt",
+    explain: "Du hast bei <b>" + a + "</b> angefangen und " + b + " weitergezählt: " + seqStr(a + 1, sum) + " = <b>" + sum + "</b>.",
+    praise: "Weiterzählen klappt super! ✋"
+  });
+  if (a === b) {
+    ways.push({ em: "👯", name: "Doppelt", explain: "<b>" + a + " + " + a + "</b> ist doppelt: <b>" + sum + "</b>.", praise: "Doppelt gerechnet, schnell gefunden! 👯" });
+  } else if (Math.abs(a - b) === 1) {
+    var m = Math.min(a, b);
+    ways.push({ em: "👯", name: "Fast doppelt", explain: "<b>" + m + " + " + m + "</b> = " + (2 * m) + ", und 1 mehr: <b>" + sum + "</b>.", praise: "Fast doppelt, das war clever! 👯" });
+  } else {
+    ways.push({ em: "🧩", name: "Zerlegt", explain: "Du hast die " + b + " zerlegt: <b>" + a + " + " + (b - 1) + " + 1</b> = <b>" + sum + "</b>.", praise: "Zerlegen ist ein Profi-Weg! 🧩" });
+  }
+  if (sum > 10) {
+    var r = 10 - a;
+    ways.push({ em: "🚀", name: "Erst bis zur 10", explain: "<b>" + a + " + " + r + " = 10</b>, dann noch " + (b - r) + " mehr: <b>" + sum + "</b>.", praise: "Der Weg über die 10, genau so machen es Profis! 🚀" });
+  } else {
+    ways.push({ em: "🔄", name: "Getauscht", explain: "Tauschaufgabe: <b>" + b + " + " + a + "</b> ist genauso viel: <b>" + sum + "</b>.", praise: "Tauschaufgaben kennst du schon aus der Schule! 🔄" });
+  }
+  return ways;
+}
+function waysMinus(a, b) {
+  var d = a - b;
+  var ways = [];
+  if (a > 10 && b > a - 10) {
+    var r = a - 10;
+    ways.push({ em: "🚀", name: "Erst bis zur 10", explain: "<b>" + a + " − " + r + " = 10</b>, dann noch " + (b - r) + " weniger: <b>" + d + "</b>.", praise: "Über die 10 zurück, sehr geschickt! 🚀" });
+  } else {
+    ways.push({ em: "✋", name: "Weitergezählt", explain: "Von " + b + " bis " + a + " zählen: " + seqStr(b + 1, a) + " = <b>" + d + "</b>.", praise: "Weiterzählen klappt super! ✋" });
+  }
+  ways.push({ em: "🔄", name: "Umkehraufgabe", explain: "Von " + b + " bis " + a + ": <b>" + b + " + " + d + " = " + a + "</b>. Also ist <b>" + a + " − " + b + " = " + d + "</b>.", praise: "Umkehraufgaben, das ist Mathe aus Klasse 1! 🔄" });
+  ways.push({ em: "🧩", name: "Zerlegt", explain: "Erst " + (b - 1) + " weg, dann noch 1: <b>" + a + " − " + (b - 1) + " − 1 = " + d + "</b>.", praise: "In Schritten rechnen, sehr clever! 🧩" });
+  return ways;
+}
+function roundTalks(level) {
+  var area = $("#area");
+  var a, b, ans, ways, opTxt;
+  if (level === 1) {
+    a = rnd(3, 7);
+    b = rnd(2, Math.min(9, 10 - a));
+    ans = a + b;
+    ways = waysSum(a, b);
+    opTxt = a + " + " + b;
+  } else if (level === 2) {
+    do { a = rnd(4, 9); b = rnd(3, 9); } while (a + b <= 10 || a + b > 20);
+    ans = a + b;
+    ways = waysSum(a, b);
+    opTxt = a + " + " + b;
+  } else {
+    a = rnd(11, 18);
+    b = rnd(2, Math.min(9, a - 2));
+    ans = a - b;
+    ways = waysMinus(a, b);
+    opTxt = a + " − " + b;
+  }
+  var locked = false;
+  var locked2 = false;
+  area.appendChild(el("div", "task", "Rechne im Kopf: <b>" + opTxt + "</b>"));
+  area.appendChild(el("div", "big-eq", opTxt + " = ?"));
+  var pad = makePad(0, 20, function (v) {
+    if (locked) return;
+    if (v === ans) {
+      locked = true;
+      sfx("good");
+      var eq = $(".big-eq");
+      if (eq) eq.innerHTML = opTxt + " = <b>" + ans + "</b> ✅";
+      pad.style.display = "none";
+      phase2();
+    } else {
+      fail("Fast! Rechne noch einmal nach. Du schaffst das! 💪");
+    }
+  });
+  area.appendChild(pad);
+  say("Wie viel ist " + opTxt + "? Rechne im Kopf!");
+
+  function phase2() {
+    area.appendChild(el("div", "task", "Und jetzt: <b>Wie hast du gerechnet?</b> Zeig deinen Weg! 💭"));
+    var cards = el("div", "waycards");
+    ways.forEach(function (w) {
+      var c = el("button", "waycard",
+        '<span class="wem">' + w.em + '</span><span class="wname">' + w.name + "</span>");
+      c.onclick = function () {
+        if (locked2) return;
+        locked2 = true;
+        sfx("click");
+        area.innerHTML = "";
+        area.appendChild(el("div", "task", "Dein Rechenweg: " + w.em));
+        area.appendChild(el("div", "explain", w.explain));
+        success("talks", w.praise, 2600);
+      };
+      cards.appendChild(c);
+    });
+    area.appendChild(cards);
+    say("Es gibt viele Wege. Welcher war deiner? Es gibt keinen falschen Weg!");
+  }
+}
+
+/* ================= Spiel 5: Bilder-Rätsel ================= */
+function roundRiddle(level) {
+  var area = $("#area");
+  var em = pick(["🍎", "⭐", "🐟", "🐞", "🌸", "🍪", "🐤"]);
+  var n = level === 1 ? rnd(4, 6) : (level === 2 ? rnd(7, 10) : rnd(11, 15));
+  var scene = el("div", "scene");
+  var items = [];
+  var cols = 5, rows = 3;
+  var slots;
+  if (level === 3) {
+    slots = [];
+    for (var i = 0; i < n; i++) slots.push(i);
+  } else {
+    slots = shuffle(range(0, cols * rows - 1)).slice(0, n);
+  }
+  slots.forEach(function (slot) {
+    var cx = (slot % cols) * 19 + rnd(1, 5);
+    var cy = Math.floor(slot / cols) * 31 + rnd(1, 6);
+    var it = el("div", "item", em);
+    it.style.left = cx + "%";
+    it.style.top = cy + "%";
+    scene.appendChild(it);
+    items.push(it);
+  });
+  area.appendChild(el("div", "task", "Wie viele " + em + " sind das? Schätz erst mal! 🤔"));
+  area.appendChild(scene);
+
+  var estimate = null;
+  var cand = [n - 2, n - 1, n + 1, n + 2].filter(function (x) { return x >= 3 && x !== n; });
+  var opts = shuffle([n].concat(shuffle(cand).slice(0, 2)));
+  var orow = el("div", "opts");
+  opts.forEach(function (o) {
+    var b = el("button", "btn opt", String(o));
+    b.onclick = function () {
+      if (estimate != null) return;
+      estimate = o;
+      sfx("click");
+      orow.style.display = "none";
+      say("Dein Tipp: " + o + ". Muss nicht stimmen! Jetzt zähl nach: Tippe jedes Bild an!");
+    };
+    orow.appendChild(b);
+  });
+  area.appendChild(orow);
+  say("Schätzen heißt: schnell raten! Wie viele siehst du?");
+
+  var counted = 0;
+  items.forEach(function (it) {
+    it.onclick = function () {
+      if (estimate == null) {
+        say("Schätz erst: Tippe auf eine Zahl!");
+        return;
+      }
+      if (it.classList.contains("counted")) return;
+      counted++;
+      it.classList.add("counted");
+      it.innerHTML = em + '<span class="badge">' + counted + "</span>";
+      sfx("hop");
+      if (counted === n) {
+        var msg = "Es sind " + n + "! Du hast " + estimate + " geschätzt. ";
+        msg += estimate === n ? "Genau richtig geschätzt! 🎯" : "Schon sehr gut geschätzt!";
+        if (level === 3) msg += " Siehst du die Fünfer-Reihen? Profis zählen in Fünfer-Schritten: 5, 10, 15!";
+        success("riddle", msg, 2400);
+      }
+    };
+  });
+}
+
+/* ================= Spiel 6: Muster ================= */
+function roundMuster(level) {
+  var area = $("#area");
+  var shown, answer, options;
+  if (level <= 2) {
+    var syms = ["🔴", "🔵", "🟡", "🟢", "🟣"];
+    var a = pick(syms);
+    var b = pick(syms.filter(function (x) { return x !== a; }));
+    var unit;
+    if (level === 1) {
+      unit = Math.random() < 0.5 ? [a, b] : [a, a, b];
+    } else {
+      var kind = pick(["ABC", "AAB", "ABB", "AB"]);
+      if (kind === "ABC") {
+        var c = pick(syms.filter(function (x) { return x !== a && x !== b; }));
+        unit = [a, b, c];
+      } else if (kind === "AAB") unit = [a, a, b];
+      else if (kind === "ABB") unit = [a, b, b];
+      else unit = [a, b];
+    }
+    var reps = unit.length === 2 ? 5 : 4;
+    var seq = [];
+    for (var r = 0; r < reps; r++) seq = seq.concat(unit);
+    answer = seq[seq.length - 1];
+    shown = seq.slice(0, -1);
+    var others = shuffle(syms.filter(function (x) { return x !== answer; })).slice(0, 2);
+    options = shuffle([answer].concat(others));
+  } else {
+    var pats = [
+      { seq: [2, 4, 6, 8], ans: 10 },
+      { seq: [1, 3, 5, 7], ans: 9 },
+      { seq: [10, 8, 6, 4], ans: 2 },
+      { seq: [5, 10, 15], ans: 20 },
+      { seq: [9, 8, 7, 6], ans: 5 },
+      { seq: [1, 2, 4, 8], ans: 16 }
+    ];
+    var p = pick(pats);
+    answer = p.ans;
+    options = shuffle([answer, answer + 1, answer - 1]);
+    shown = p.seq;
+  }
+  var locked = false;
+  area.appendChild(el("div", "task", "Wie geht das Muster weiter?"));
+  var row = el("div", "pattern-row");
+  shown.forEach(function (x) { row.appendChild(el("div", "pcell", String(x))); });
+  var q = el("div", "pcell q", "?");
+  row.appendChild(q);
+  area.appendChild(row);
+  var orow = el("div", "opts");
+  options.forEach(function (o) {
+    var b = el("button", "btn opt", String(o));
+    b.onclick = function () {
+      if (locked) return;
+      if (o === answer) {
+        locked = true;
+        b.classList.add("right");
+        q.innerHTML = String(answer);
+        q.classList.remove("q");
+        q.classList.add("right");
+        success("muster", "Genau! Das Muster geht weiter mit " + answer + "! 🔍");
+      } else {
+        b.classList.add("wrong");
+        setTimeout(function () { b.classList.remove("wrong"); }, 700);
+        fail("Schau nochmal: Was verändert sich jedes Mal?");
+      }
+    };
+    orow.appendChild(b);
+  });
+  area.appendChild(orow);
+  say("Was kommt als Nächstes im Muster?");
+}
+
+/* ================= Router ================= */
+var ROUNDS = {
+  zerlege: roundZerlege,
+  strahl: roundStrahl,
+  abakus: roundAbakus,
+  talks: roundTalks,
+  riddle: roundRiddle,
+  muster: roundMuster
+};
+
+showHome();
+</script>
+</body>
+</html>
