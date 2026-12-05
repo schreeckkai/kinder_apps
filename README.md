@@ -24,6 +24,15 @@ Kleine Spiele und Apps für meine Tochter und die Patenkinder. Jede App ist eine
 
 Jedes Spiel hat 3 Level, Sterne werden gesammelt, die Recheneule liest jede Anweisung vor (abschaltbar), Fortschritt wird im Browser gespeichert. Abgestimmt auf den Lehrplan Mathematik Klasse 1 in Rheinland-Pfalz (Zahlenraum 20, Zahlzerlegungen, Plus/Minus am Zahlenstrahl, Tausch- und Umkehraufgaben, Muster).
 
+## 🏁 Mathe-Rennen
+
+[`Mathe_Rennen.html`](Mathe_Rennen.html) – Schnell-Entscheidungs-Rennen für die 1. Klasse: Plus, Minus und „Welche Zahl ist größer?“. Richtige Antworten geben dem eigenen Auto Schub, falsche oder zu langsame dem Rivalen. Wer zuerst im Ziel ist, gewinnt.
+
+- 4 Modi: ➕ Plus, ➖ Minus, ⚖️ Welche ist größer?, 🎲 Alles gemischt
+- 3 Level: bis 10 (14 s), bis 20 (11 s), Zehnerübergang (9 s)
+- Zeitbalken pro Aufgabe, Rivalen-Auto als sanfter Zeitdruck, Tasten 1/2/3 funktionieren auch
+- Sterne und Siege werden gespeichert, die Eule liest jede Aufgabe vor (abschaltbar)
+
 ### Direkt spielen über GitHub Pages
 
 1. Im Repository **Settings → Pages** öffnen
@@ -31,6 +40,7 @@ Jedes Spiel hat 3 Level, Sterne werden gesammelt, die Recheneule liest jede Anwe
 3. Danach sind die Apps erreichbar unter:
    `https://schreeckkai.github.io/kinder_apps/Parkplatz_Puzzle.html`
    `https://schreeckkai.github.io/kinder_apps/Zahlenbloecke_Recheneule.html`
+   `https://schreeckkai.github.io/kinder_apps/Mathe_Rennen.html`
 
 Alternativ: Datei über den Direktlink öffnen, `Raw`-Ansicht wählen, herunterladen und im Browser öffnen.
 

@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathe-Rennen für die 1. Klasse</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { touch-action: manipulation; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(180deg, #cdeffd 0%, #e9f8ff 55%, #fdf3c0 100%);
+    min-height: 100vh;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #app { max-width: 900px; margin: 0 auto; padding: 12px 14px 50px; }
+
+  .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .tb-title { flex: 1; font-size: 22px; font-weight: bold; color: #0f172a; }
+  .tb-right { display: flex; gap: 8px; align-items: center; }
+  .starbar { font-size: 20px; font-weight: bold; background: #fff; border-radius: 999px; padding: 4px 12px; border: 2px solid #f59e0b; white-space: nowrap; }
+
+  .btn {
+    background: #fff; border: 3px solid #cbd5e1; border-radius: 16px;
+    font-family: inherit; font-size: 22px; padding: 10px 18px; cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.12); transition: transform 0.1s;
+  }
+  .btn:active { transform: scale(0.95); box-shadow: none; }
+  .btn.icon { font-size: 22px; padding: 6px 12px; }
+  .btn.big { font-size: 26px; padding: 14px 26px; background: #fde047; border-color: #ca8a04; }
+  .btn.right { background: #86efac; border-color: #16a34a; }
+  .btn.wrong { animation: shake 0.4s; background: #fca5a5; border-color: #dc2626; }
+
+  .home-title { font-size: 34px; font-weight: bold; text-align: center; margin-top: 8px; color: #0f172a; }
+  .home-sub { text-align: center; font-size: 18px; color: #475569; margin-bottom: 6px; }
+
+  .owlwrap { display: flex; align-items: center; gap: 12px; margin: 8px 0 14px; }
+  .owl { font-size: 56px; animation: bob 2.6s ease-in-out infinite; }
+  .bubble {
+    flex: 1; background: #fff; border: 3px solid #f59e0b; border-radius: 18px;
+    padding: 10px 16px; font-size: 20px; min-height: 58px; color: #1e293b;
+  }
+  .bubble.pop { animation: pop 0.25s; }
+
+  .pickbox {
+    background: #fff; border: 3px solid #94a3b8; border-radius: 22px;
+    padding: 14px; margin: 10px 0; text-align: center;
+  }
+  .pickbox h3 { margin: 0 0 10px; font-size: 20px; color: #334155; }
+  .chiprow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .chip {
+    border-radius: 999px; padding: 10px 16px; font-size: 20px; font-family: inherit;
+    background: #f1f5f9; border: 3px solid #cbd5e1; cursor: pointer;
+  }
+  .chip.sel { background: #fde047; border-color: #ca8a04; font-weight: bold; }
+  .stats { text-align: center; font-size: 20px; margin: 12px 0; color: #0f172a; }
+  .foot { text-align: center; color: #64748b; font-size: 14px; margin-top: 24px; line-height: 1.5; }
+
+  /* ---------- Rennstrecke ---------- */
+  .racehead { display: flex; justify-content: center; gap: 14px; font-size: 20px; font-weight: bold; color: #334155; margin: 4px 0 6px; }
+  .track {
+    position: relative; height: 150px; background: #64748b; border-radius: 18px;
+    border: 4px solid #334155; overflow: hidden; margin: 6px 0 10px;
+  }
+  .lane { position: absolute; left: 0; right: 0; height: 50%; }
+  .lane.you { top: 0; background: #475569; }
+  .lane.rival { top: 50%; background: #3f4b5c; }
+  .lane::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px;
+    background: repeating-linear-gradient(90deg, #fde047 0 26px, transparent 26px 52px);
+  }
+  .car {
+    position: absolute; font-size: 44px; top: 50%; margin-top: -26px;
+    transform: translateX(-6px); transition: left 0.55s ease; z-index: 2;
+  }
+  .car.you { color: #fff; }
+  .carlabel {
+    position: absolute; font-size: 13px; font-weight: bold; color: #fff;
+    background: rgba(0,0,0,0.35); border-radius: 8px; padding: 1px 7px;
+    top: 4px; left: 8px; z-index: 3;
+  }
+  .finish { position: absolute; right: 2px; top: 0; bottom: 0; font-size: 40px; z-index: 1; display: flex; align-items: center; }
+  .car.boost { animation: boost 0.5s; }
+
+  /* ---------- Aufgabe & Zeit ---------- */
+  .qcard {
+    background: #fff; border: 3px solid #0ea5e9; border-radius: 18px;
+    padding: 12px; text-align: center; font-size: 40px; font-weight: bold; color: #0f172a;
+  }
+  .timerbar { height: 14px; background: #e2e8f0; border-radius: 8px; overflow: hidden; margin: 10px 0 4px; }
+  .timerbar .fill { height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #fde047, #f97316); border-radius: 8px; }
+  .raceopts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .raceopts .btn { font-size: 32px; min-width: 90px; padding: 14px 20px; }
+
+  /* ---------- Ergebnis ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75);
+    display: flex; align-items: center; justify-content: center; z-index: 200;
+  }
+  .overlay.hidden { display: none; }
+  .resultcard {
+    background: #fff; border-radius: 26px; border: 4px solid #f59e0b;
+    padding: 26px 30px; text-align: center; max-width: 420px; margin: 16px;
+  }
+  .resultcard .rem { font-size: 64px; }
+  .resultcard h2 { margin: 8px 0 6px; font-size: 28px; color: #0f172a; }
+  .resultcard p { font-size: 20px; color: #334155; margin: 6px 0 16px; }
+  .resultcard .btnrow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .confetti { position: fixed; top: -40px; animation: fall 1.7s ease-in forwards; pointer-events: none; z-index: 99; }
+  .shake { animation: shake 0.4s; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  @keyframes fall { to { transform: translateY(105vh) rotate(300deg); opacity: 0.6; } }
+  @keyframes boost { 0% { transform: translateX(-6px) scale(1); } 50% { transform: translateX(-6px) scale(1.25); } 100% { transform: translateX(-6px) scale(1); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+
+/* ================= Helfer ================= */
+var app = document.getElementById("app");
+function $(sel) { return document.querySelector(sel); }
+function el(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ================= Zustand & Sterne ================= */
+var S = { screen: "home", stars: 0, wins: 0, mode: "alles", level: 1, muted: false };
+try { S.stars = parseInt(localStorage.getItem("mr_stars") || "0", 10) || 0; } catch (e) {}
+try { S.wins = parseInt(localStorage.getItem("mr_wins") || "0", 10) || 0; } catch (e) {}
+try { S.mode = localStorage.getItem("mr_mode") || "alles"; } catch (e) {}
+try { S.level = parseInt(localStorage.getItem("mr_level") || "1", 10) || 1; } catch (e) {}
+try { S.muted = localStorage.getItem("mr_muted") === "1"; } catch (e) {}
+function persist() {
+  try {
+    localStorage.setItem("mr_stars", String(S.stars));
+    localStorage.setItem("mr_wins", String(S.wins));
+    localStorage.setItem("mr_mode", S.mode);
+    localStorage.setItem("mr_level", String(S.level));
+    localStorage.setItem("mr_muted", S.muted ? "1" : "0");
+  } catch (e) {}
+}
+function updateStarBar() { var s = $(".starbar"); if (s) s.innerHTML = "⭐ " + S.stars; }
+
+/* ================= Sound ================= */
+var audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    try { audioCtx.resume().catch(function () {}); } catch (e) {}
+  }
+}
+function tone(freq, start, dur, type, vol) {
+  if (!audioCtx) return;
+  try {
+    var o = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.15, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(start); o.stop(start + dur + 0.05);
+  } catch (e) {}
+}
+function sfx(name) {
+  if (S.muted) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  var t = audioCtx.currentTime;
+  if (name === "click") tone(660, t, 0.05, "triangle", 0.1);
+  else if (name === "good") { tone(523, t, 0.1, "sine", 0.16); tone(659, t + 0.08, 0.14, "sine", 0.16); }
+  else if (name === "bad") tone(200, t, 0.18, "sawtooth", 0.06);
+  else if (name === "engine") { tone(330, t, 0.08, "square", 0.05); tone(392, t + 0.07, 0.08, "square", 0.05); }
+  else if (name === "star") { tone(784, t, 0.09, "sine", 0.16); tone(988, t + 0.08, 0.09, "sine", 0.16); tone(1175, t + 0.16, 0.2, "sine", 0.16); }
+  else if (name === "fanfare") {
+    [523, 659, 784, 1047].forEach(function (f, i) { tone(f, t + i * 0.12, 0.18, "triangle", 0.16); });
+  }
+}
+
+/* ================= Vorlesen (TTS) ================= */
+function speakText(text) {
+  if (S.muted) return;
+  try {
+    if (!window.speechSynthesis) return;
+    var clean = text
+      .replace(/−/g, " minus ").replace(/\+/g, " plus ").replace(/=/g, " ist gleich ").replace(/\?/g, "")
+      .replace(/[^\p{L}\p{N}\p{Z}]/gu, "").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(clean);
+    u.lang = "de-DE";
+    u.rate = 1.0;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ================= Eule ================= */
+function owlBox() {
+  var w = el("div", "owlwrap");
+  w.appendChild(el("div", "owl", "🦉"));
+  var b = el("div", "bubble", "");
+  b.id = "bubble";
+  w.appendChild(b);
+  return w;
+}
+function say(text) {
+  var b = $("#bubble");
+  if (b) {
+    b.classList.remove("pop");
+    void b.offsetWidth;
+    b.innerHTML = text;
+    b.classList.add("pop");
+  }
+  speakText(text);
+}
+
+/* ================= Konfetti ================= */
+function confetti() {
+  var ems = ["✨", "⭐", "🎉", "🌟", "💫"];
+  for (var i = 0; i < 16; i++) {
+    var s = el("span", "confetti", pick(ems));
+    s.style.left = (5 + Math.random() * 90) + "%";
+    s.style.animationDelay = (Math.random() * 0.3) + "s";
+    s.style.fontSize = (18 + Math.random() * 22) + "px";
+    document.body.appendChild(s);
+    (function (node) { setTimeout(function () { node.remove(); }, 2000); })(s);
+  }
+}
+
+/* ================= Topbar ================= */
+function topbar(title) {
+  var bar = el("div", "topbar");
+  var home = el("button", "btn icon", "🏠");
+  home.title = "Zurück zum Start";
+  home.onclick = function () { sfx("click"); stopRace(); showHome(); };
+  bar.appendChild(home);
+  bar.appendChild(el("div", "tb-title", title || ""));
+  var right = el("div", "tb-right");
+  right.appendChild(el("span", "starbar", "⭐ " + S.stars));
+  var mute = el("button", "btn icon", S.muted ? "🔇" : "🔊");
+  mute.title = "Ton an/aus";
+  mute.onclick = function () {
+    S.muted = !S.muted;
+    persist();
+    mute.innerHTML = S.muted ? "🔇" : "🔊";
+    if (S.muted) { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} }
+    else sfx("click");
+  };
+  right.appendChild(mute);
+  bar.appendChild(right);
+  return bar;
+}
+
+/* ================= Modi & Level ================= */
+var MODES = [
+  { id: "plus", em: "➕", name: "Plus" },
+  { id: "minus", em: "➖", name: "Minus" },
+  { id: "gross", em: "⚖️", name: "Welche ist größer?" },
+  { id: "alles", em: "🎲", name: "Alles gemischt" }
+];
+var LEVELS = [
+  { name: "bis 10", time: 14 },
+  { name: "bis 20", time: 11 },
+  { name: "Zehnerübergang", time: 9 }
+];
+var STEP = 12.5;     // Schub bei richtiger Antwort (% der Strecke)
+var CREEP = 5;        // der Rivale kriegt pro Tor etwas Schub
+var MAX_GATES = 40;   // Sicherheitsstopp
+
+/* ================= Startseite ================= */
+function showHome() {
+  S.screen = "home";
+  app.innerHTML = "";
+  app.appendChild(topbar(""));
+  app.appendChild(el("div", "home-title", "🚗 Mathe-Rennen"));
+  app.appendChild(el("div", "home-sub", "Schnell entscheiden und überholen! Für die 1. Klasse"));
+  app.appendChild(owlBox());
+
+  var modeBox = el("div", "pickbox");
+  modeBox.appendChild(el("h3", "", "Was möchtest du rechnen?"));
+  var mrow = el("div", "chiprow");
+  MODES.forEach(function (m) {
+    var c = el("button", "chip" + (S.mode === m.id ? " sel" : ""), m.em + " " + m.name);
+    c.onclick = function () { sfx("click"); S.mode = m.id; persist(); showHome(); };
+    mrow.appendChild(c);
+  });
+  modeBox.appendChild(mrow);
+  app.appendChild(modeBox);
+
+  var lvlBox = el("div", "pickbox");
+  lvlBox.appendChild(el("h3", "", "Wie schwer?"));
+  var lrow = el("div", "chiprow");
+  LEVELS.forEach(function (l, i) {
+    var c = el("button", "chip" + (S.level === i + 1 ? " sel" : ""), (i + 1) + "⭐ " + l.name);
+    c.onclick = function () { sfx("click"); S.level = i + 1; persist(); showHome(); };
+    lrow.appendChild(c);
+  });
+  lvlBox.appendChild(lrow);
+  app.appendChild(lvlBox);
+
+  var start = el("button", "btn big", "Los geht's! 🏁");
+  start.onclick = function () { sfx("engine"); startRace(); };
+  var c = el("div");
+  c.style.textAlign = "center";
+  c.appendChild(start);
+  app.appendChild(c);
+
+  app.appendChild(el("div", "stats", "⭐ " + S.stars + " Sterne &nbsp;·&nbsp; 🏁 " + S.wins + " Siege"));
+  app.appendChild(el("div", "foot",
+    "Beantworte die Aufgaben schnell: Richtige Antworten geben deinem Auto Schub, falsche oder zu langsame dem Auto vom Rivalen. Wer zuerst im Ziel ist, gewinnt!"));
+  say("Such dir aus, was du rechnest, und dann: Rennen!");
+}
+
+/* ================= Aufgaben ================= */
+function genQ(mode, level) {
+  var m = mode === "alles" ? pick(["plus", "minus", "gross"]) : mode;
+  if (m === "plus") {
+    var a, b;
+    if (level === 1) { a = rnd(1, 9); b = rnd(1, 10 - a); }
+    else if (level === 2) { a = rnd(2, 15); b = rnd(1, 20 - a); }
+    else { a = rnd(4, 9); b = rnd(11 - a, 20 - a); }
+    var sum = a + b;
+    return { text: a + " + " + b + " = ?", tts: "Wie viel ist " + a + " plus " + b + "?", answer: sum, opts: numOpts(sum, level) };
+  }
+  if (m === "minus") {
+    var a2, b2;
+    if (level === 1) { a2 = rnd(2, 10); b2 = rnd(1, a2); }
+    else if (level === 2) { a2 = rnd(5, 20); b2 = rnd(1, a2); }
+    else { a2 = rnd(11, 20); b2 = rnd(a2 - 9, a2 - 1); }
+    var diff = a2 - b2;
+    return { text: a2 + " − " + b2 + " = ?", tts: "Wie viel ist " + a2 + " minus " + b2 + "?", answer: diff, opts: numOpts(diff, level) };
+  }
+  // Welche Zahl ist größer?
+  var x, y;
+  if (level === 1) { x = rnd(0, 10); y = rnd(0, 10); while (y === x) y = rnd(0, 10); }
+  else if (level === 2) { x = rnd(0, 20); y = rnd(0, 20); while (y === x) y = rnd(0, 20); }
+  else {
+    x = rnd(6, 19);
+    y = x + pick([1, 2, 3]) * (Math.random() < 0.5 ? 1 : -1);
+    if (y < 0 || y > 20 || y === x) y = x + 1;
+  }
+  var big = Math.max(x, y);
+  return { text: "Welche Zahl ist größer?", tts: "Welche Zahl ist größer, " + x + " oder " + y + "?", answer: big, opts: shuffle([x, y]), pair: [x, y] };
+}
+function numOpts(answer, level) {
+  var max = level === 1 ? 10 : 20;
+  var cand = [answer + 1, answer - 1, answer + 2, answer - 2, answer + 10, answer - 10, answer + 3];
+  var out = [];
+  shuffle(cand).forEach(function (v) {
+    if (out.length < 2 && v >= 0 && v <= max && v !== answer && out.indexOf(v) < 0) out.push(v);
+  });
+  while (out.length < 2) out.push(answer + out.length + 1);
+  return shuffle([answer].concat(out));
+}
+
+/* ================= Rennen ================= */
+var race = null;
+var gateTimer = null;
+
+function startRace() {
+  S.screen = "race";
+  race = { gate: 0, you: 0, rival: 0, correct: 0, running: true, locked: false, q: null };
+  app.innerHTML = "";
+  app.appendChild(topbar("🚗 Mathe-Rennen"));
+  app.appendChild(owlBox());
+  app.appendChild(el("div", "racehead", '<span id="gateinfo">Tor 1</span><span id="scoreinfo">🚗 0 : 0 🚕</span>'));
+
+  var track = el("div", "track");
+  var laneYou = el("div", "lane you");
+  laneYou.appendChild(el("div", "carlabel", "Du 🚗"));
+  var carYou = el("div", "car you", "🚗");
+  carYou.id = "carYou";
+  carYou.style.top = "25%";
+  laneYou.appendChild(carYou);
+  var laneRival = el("div", "lane rival");
+  laneRival.appendChild(el("div", "carlabel", "Rivale 🚕"));
+  var carRival = el("div", "car rival", "🚕");
+  carRival.id = "carRival";
+  carRival.style.top = "25%";
+  laneRival.appendChild(carRival);
+  track.appendChild(laneYou);
+  track.appendChild(laneRival);
+  track.appendChild(el("div", "finish", "🏁"));
+  app.appendChild(track);
+
+  var q = el("div", "qcard", "");
+  q.id = "qcard";
+  app.appendChild(q);
+  var tb = el("div", "timerbar");
+  tb.innerHTML = '<div class="fill" id="tfill"></div>';
+  app.appendChild(tb);
+  var opts = el("div", "raceopts");
+  opts.id = "ropts";
+  app.appendChild(opts);
+
+  placeCars();
+  nextGate();
+}
+
+function placeCars() {
+  var cy = $("#carYou"), cr = $("#carRival");
+  if (cy) cy.style.left = Math.min(race.you, 100) + "%";
+  if (cr) cr.style.left = Math.min(race.rival, 100) + "%";
+  var sc = $("#scoreinfo");
+  if (sc) sc.innerHTML = "🚗 " + Math.min(Math.round(race.you), 100) + " : " + Math.min(Math.round(race.rival), 100) + " 🚕";
+}
+
+function nextGate() {
+  if (!race || !race.running) return;
+  race.gate++;
+  race.rival += CREEP;
+  var gi = $("#gateinfo");
+  if (gi) gi.innerHTML = "Tor " + race.gate;
+  if (race.you >= 100 || race.rival >= 100 || race.gate > MAX_GATES) {
+    finishRace();
+    return;
+  }
+  placeCars();
+  race.q = genQ(S.mode, S.level);
+  race.locked = false;
+  var qc = $("#qcard");
+  if (qc) {
+    qc.innerHTML = race.q.text +
+      (race.q.pair ? '<div style="font-size:30px; margin-top:6px;">' + race.q.pair[0] + " &nbsp;oder&nbsp; " + race.q.pair[1] + "</div>" : "");
+  }
+  var ro = $("#ropts");
+  if (ro) {
+    ro.innerHTML = "";
+    race.q.opts.forEach(function (o) {
+      var b = el("button", "btn", String(o));
+      b.onclick = function () { answerGate(o, b); };
+      ro.appendChild(b);
+    });
+  }
+  say(race.q.tts);
+  startTimer();
+}
+
+function startTimer() {
+  var t = LEVELS[S.level - 1].time;
+  var fill = $("#tfill");
+  if (fill) {
+    fill.style.transition = "none";
+    fill.style.width = "100%";
+    void fill.offsetWidth;
+    fill.style.transition = "width " + t + "s linear";
+    fill.style.width = "0%";
+  }
+  if (gateTimer) clearTimeout(gateTimer);
+  gateTimer = setTimeout(function () {
+    if (race && race.running && !race.locked) {
+      race.locked = true;
+      sfx("bad");
+      say("Zu langsam! Schnell entscheiden, dann überholst du! 🚕");
+      race.rival += STEP;
+      placeCars();
+      setTimeout(function () { if (race && race.running) nextGate(); }, 1100);
+    }
+  }, t * 1000);
+}
+
+function answerGate(v, btn) {
+  if (!race || !race.running || race.locked) return;
+  race.locked = true;
+  if (gateTimer) clearTimeout(gateTimer);
+  if (v === race.q.answer) {
+    race.correct++;
+    race.you += STEP;
+    if (btn) btn.classList.add("right");
+    var cy = $("#carYou");
+    if (cy) { cy.classList.remove("boost"); void cy.offsetWidth; cy.classList.add("boost"); }
+    sfx("good");
+    say(pick(["Richtig! Vollgas! 🚗💨", "Super! Du überholst! 🚗💨", "Genau! Schub! 🚀"]));
+  } else {
+    race.rival += STEP;
+    if (btn) btn.classList.add("wrong");
+    sfx("bad");
+    say("Fast! Richtig ist " + race.q.answer + ". Der Rivale überholt! 🚕💨");
+  }
+  placeCars();
+  setTimeout(function () { if (race && race.running) nextGate(); }, 1100);
+}
+
+function stopRace() {
+  if (gateTimer) clearTimeout(gateTimer);
+  if (race) race.running = false;
+}
+
+function finishRace() {
+  if (!race) return;
+  race.running = false;
+  if (gateTimer) clearTimeout(gateTimer);
+  var won = race.you >= 100 || race.you >= race.rival;
+  var stars = race.correct + (won ? 3 : 0);
+  S.stars += stars;
+  if (won) S.wins++;
+  persist();
+  updateStarBar();
+
+  var ov = el("div", "overlay");
+  ov.id = "resoverlay";
+  var card = el("div", "resultcard");
+  card.appendChild(el("div", "rem", won ? "🏆" : "🚕"));
+  card.appendChild(el("h2", "", won ? "Du hast gewonnen!" : "Diesmal war der Rivale schneller!"));
+  card.appendChild(el("p", "",
+    (won ? "Ziel erreicht! " : "Gleich nochmal, du schaffst es! ") +
+    "Richtig gelöst: <b>" + race.correct + "</b> Aufgaben in <b>" + race.gate + "</b> Toren.<br>⭐ +" + stars));
+  var row = el("div", "btnrow");
+  var again = el("button", "btn big", "Nochmal! 🔄");
+  again.onclick = function () { sfx("engine"); var o = $("#resoverlay"); if (o) o.remove(); startRace(); };
+  var menu = el("button", "btn", "Menü 🏠");
+  menu.onclick = function () { sfx("click"); var o = $("#resoverlay"); if (o) o.remove(); showHome(); };
+  row.appendChild(again);
+  row.appendChild(menu);
+  card.appendChild(row);
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  if (won) { confetti(); sfx("fanfare"); say("Hurra! Du hast das Rennen gewonnen!"); }
+  else { sfx("bad"); say("Diesmal hat der Rivale gewonnen. Gleich nochmal!"); }
+}
+
+/* ================= Tastatur (1, 2, 3) ================= */
+document.addEventListener("keydown", function (ev) {
+  if (S.screen !== "race" || !race || !race.running || race.locked) return;
+  var idx = { "1": 0, "2": 1, "3": 2 }[ev.key];
+  if (idx === undefined) return;
+  var ro = $("#ropts");
+  if (ro && ro.children[idx]) ro.children[idx].click();
+});
+
+showHome();
+</script>
+</body>
+</html>
