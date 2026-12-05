@@ -32,6 +32,7 @@ Jedes Spiel hat 3 Level, Sterne werden gesammelt, die Recheneule liest jede Anwe
 - 3 Tempi: Entspannt, Normal, Turbo
 - Steuern mit den ◀ ▶ Buttons, den Pfeiltasten oder durch Tippen auf die Spur
 - Jede Aufgabe wird vorgelesen (abschaltbar über den 🔊 Knopf)
+- Autos als Vektorgrafik mit Neon-Rückleuchten und Auspuffflammen, sie neigen sich beim Spurwechsel
 
 ### Direkt spielen über GitHub Pages
 
