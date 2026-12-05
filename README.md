@@ -26,12 +26,12 @@ Jedes Spiel hat 3 Level, Sterne werden gesammelt, die Recheneule liest jede Anwe
 
 ## 🏁 Mathe-Rennen
 
-[`Mathe_Rennen.html`](Mathe_Rennen.html) – Schnell-Entscheidungs-Rennen für die 1. Klasse: Plus, Minus und „Welche Zahl ist größer?“. Richtige Antworten geben dem eigenen Auto Schub, falsche oder zu langsame dem Rivalen. Wer zuerst im Ziel ist, gewinnt.
+[`Mathe_Rennen.html`](Mathe_Rennen.html) – Schnell-Entscheidungs-Rennen für die 1. Klasse mit der Retrowave-Grafik aus dem großen Mathe-Racer: Vor jedem der 10 Tore erscheint eine Aufgabe, und das Auto muss schnell in die Spur mit der richtigen Antwort gelenkt werden. Richtig bedeutet Vollgas, falsch heißt: Der Rivale zieht vorbei. Wer zuerst im Ziel ist, gewinnt.
 
-- 4 Modi: ➕ Plus, ➖ Minus, ⚖️ Welche ist größer?, 🎲 Alles gemischt
-- 3 Level: bis 10 (14 s), bis 20 (11 s), Zehnerübergang (9 s)
-- Zeitbalken pro Aufgabe, Rivalen-Auto als sanfter Zeitdruck, Tasten 1/2/3 funktionieren auch
-- Sterne und Siege werden gespeichert, die Eule liest jede Aufgabe vor (abschaltbar)
+- 5 Strecken: ➕ Plus bis 10, ➕ Plus bis 20 (mit Zehnerübergang), ➖ Minus bis 20, ⚖️ Welche Zahl ist am größten?, 🎲 Alles gemischt
+- 3 Tempi: Entspannt, Normal, Turbo
+- Steuern mit den ◀ ▶ Buttons, den Pfeiltasten oder durch Tippen auf die Spur
+- Jede Aufgabe wird vorgelesen (abschaltbar über den 🔊 Knopf)
 
 ### Direkt spielen über GitHub Pages
 
