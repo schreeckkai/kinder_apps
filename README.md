@@ -11,12 +11,26 @@ Kleine Spiele und Apps für meine Tochter und die Patenkinder. Jede App ist eine
 - Sterne pro Level, Zug-zurück-Button, Neustart, Fortschritt wird automatisch im Browser gespeichert
 - Sound (abschaltbar), Konfetti beim Sieg 🎉
 
+## 🦉 Zahlenblöcke & Recheneule
+
+[`Zahlenbloecke_Recheneule.html`](Zahlenbloecke_Recheneule.html) – Lernapp-Welt für die 1. Klasse mit 6 Spielen, gebaut nach den besten Ideen aus internationalen Mathe-Schulbüchern (siehe [mathe-buecher-der-welt/](mathe-buecher-der-welt/)):
+
+- 🇸🇬 **Zerlege-Insel**: Number Bonds wie in Singapur – Zahlen zerlegen, Zahlenhaus, „verliebte Zahlen“ zur 10
+- 🇳🇱 **Zahlenstrahl-Sprünge**: der Frosch springt Plus- und Minusaufgaben, Stufe 3 mit leerem Zahlenstrahl wie in den Niederlanden
+- 🇯🇵 **Abakus-Abenteuer**: Soroban-Perlen schieben, Zahlen bis 20, Zehnerübergang
+- 🇺🇸 **Recheneules Fragerunde**: Number Talks – erst rechnen, dann den eigenen Rechenweg wählen, die Eule erklärt ihn
+- 🇺🇸 **Bilder-Rätsel**: erst schätzen, dann antippen und nachzählen, Profi-Stufe mit Fünfer-Reihen
+- 🌍 **Muster-Legemeister**: Formenmuster und Zahlenfolgen fortsetzen
+
+Jedes Spiel hat 3 Level, Sterne werden gesammelt, die Recheneule liest jede Anweisung vor (abschaltbar), Fortschritt wird im Browser gespeichert. Abgestimmt auf den Lehrplan Mathematik Klasse 1 in Rheinland-Pfalz (Zahlenraum 20, Zahlzerlegungen, Plus/Minus am Zahlenstrahl, Tausch- und Umkehraufgaben, Muster).
+
 ### Direkt spielen über GitHub Pages
 
 1. Im Repository **Settings → Pages** öffnen
 2. Bei **Source** den Branch `main` und das Root-Verzeichnis wählen
-3. Danach ist das Spiel erreichbar unter:
+3. Danach sind die Apps erreichbar unter:
    `https://schreeckkai.github.io/kinder_apps/Parkplatz_Puzzle.html`
+   `https://schreeckkai.github.io/kinder_apps/Zahlenbloecke_Recheneule.html`
 
 Alternativ: Datei über den Direktlink öffnen, `Raw`-Ansicht wählen, herunterladen und im Browser öffnen.
 
