@@ -650,27 +650,19 @@ function botDelay(difficulty) {
 /* ============ Karten-Layout ============ */
 
 function layoutFor(k, seed) {
-  var rnd = mulberry32((seed * 7919 + 13) | 0);
-  var rings;
-  if (k >= 8) rings = [[4, 0.6, 0.3], [4, 0.295, 0.235]];
-  else if (k === 6) rings = [[3, 0.58, 0.3], [3, 0.27, 0.25]];
-  else if (k === 4) rings = [[3, 0.55, 0.33], [1, 0, 0.3]];
-  else rings = [[3, 0.5, 0.34]];
-  var out = [];
-  rings.forEach(function (ring) {
-    var cnt = ring[0], r = ring[1], base = ring[2];
-    var phase = rnd() * Math.PI * 2;
+  function ring(cnt, rHalf, a0, size) {
+    var out = [];
     for (var i = 0; i < cnt; i++) {
-      var ang = phase + (Math.PI * 2 * i) / cnt;
-      var rr = r === 0 ? 0 : r + (rnd() - 0.5) * 0.06;
-      out.push({
-        x: 50 + Math.cos(ang) * rr * 50,
-        y: 50 + Math.sin(ang) * rr * 50,
-        s: base * (0.86 + rnd() * 0.3)
-      });
+      var ang = (a0 + (360 / cnt) * i) * Math.PI / 180;
+      out.push({ x: 50 + Math.cos(ang) * rHalf * 50, y: 50 + Math.sin(ang) * rHalf * 50, s: size / 100 });
     }
-  });
-  return out;
+    return out;
+  }
+  if (k > 8) return ring(k, 0.64, -90, 12);
+  if (k >= 8) return ring(5, 0.73, -90, 18).concat(ring(3, 0.34, 42, 12));
+  if (k === 6) return ring(3, 0.74, -90, 20).concat(ring(3, 0.33, -30, 14));
+  if (k === 4) return ring(3, 0.72, -90, 20).concat(ring(1, 0, 0, 18));
+  return ring(Math.max(k, 3), 0.64, -90, 16);
 }
 
 /* ============ App-Zustand & Timer ============ */
@@ -854,7 +846,7 @@ function cardHTML(cardId, size, o, deck, symArr) {
       if (o.tap.cardIdx != null) attrs += ' data-cardidx="' + o.tap.cardIdx + '"';
       if (o.tap.h != null) attrs += ' data-h="' + o.tap.h + '"';
     }
-    var style = "left:" + pos.x + "%;top:" + pos.y + "%;padding:" + Math.round(pos.s * 20) + 'cqw;' + (hi ? "box-shadow:0 0 0 3px #facc15,0 0 14px #facc55;border-radius:50%;" : "");
+    var style = "left:" + pos.x + "%;top:" + pos.y + "%;padding:2cqw;" + (hi ? "box-shadow:0 0 0 3px #facc15,0 0 14px #facc55;border-radius:50%;" : "");
     out += '<button type="button" class="sym" ' + attrs + ' style="' + style + '">' + glyphHTML(symId, cqw, symArr) + "</button>";
   });
   var ring = o.ring ? "box-shadow:0 0 0 3px " + o.ring + ",0 8px 24px rgba(0,0,0,.4);" : "box-shadow:0 8px 24px rgba(0,0,0,.4);";
