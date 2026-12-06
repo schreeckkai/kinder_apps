@@ -365,7 +365,7 @@ function duoStepVariant(variant) {
 
 /* ============ Spiel-Engine ============ */
 
-function top(hand) { return hand.length ? hand[hand.length - 1] : -1; }
+function topCard(hand) { return hand.length ? hand[hand.length - 1] : -1; }
 
 function matchSym(deck, c1, c2) {
   if (c1 < 0 || c2 < 0 || !deck[c1] || !deck[c2]) return -1;
@@ -481,8 +481,8 @@ function applyHumanClaim(s, h, info) {
   var V = d.cfg.variant;
   if (V === "turm" || V === "brunnen") {
     if (info.owner !== p) return noteOf(d, "Tippe auf deiner eigenen Karte!", "err");
-    var my = top(d.players[p].hand);
-    var mid = top(d.middle);
+    var my = topCard(d.players[p].hand);
+    var mid = topCard(d.middle);
     if (my < 0 || mid < 0) return d;
     if (d.deck[mid].indexOf(info.sym) < 0) return wrongTap(d, h);
     if (V === "turm") {
@@ -497,7 +497,7 @@ function applyHumanClaim(s, h, info) {
   if (V === "geschenk") {
     var v = info.owner;
     if (v === p) return noteOf(d, "Du kannst dich nicht selbst beschenken!", "err");
-    var mid2 = top(d.middle);
+    var mid2 = topCard(d.middle);
     if (mid2 < 0) return d;
     if (d.deck[mid2].indexOf(info.sym) < 0) return wrongTap(d, h);
     var c3 = d.middle.pop();
@@ -507,8 +507,8 @@ function applyHumanClaim(s, h, info) {
   if (V === "kartoffel") {
     var v2 = info.owner;
     if (v2 === p) return noteOf(d, "Nicht an die eigene Karte abgeben!", "err");
-    var my2 = top(d.players[p].hand);
-    var vt = top(d.players[v2].hand);
+    var my2 = topCard(d.players[p].hand);
+    var vt = topCard(d.players[v2].hand);
     if (my2 < 0) return noteOf(d, "Du hast keine Karten mehr in dieser Runde.", "info");
     if (vt < 0) return d;
     if (d.deck[my2].indexOf(info.sym) < 0) return wrongTap(d, h);
@@ -539,14 +539,14 @@ function botClaimState(s, pi) {
   var V = d.cfg.variant;
   var name = d.players[pi].name;
   if (V === "turm") {
-    var sym = matchSym(d.deck, top(d.players[pi].hand), top(d.middle));
+    var sym = matchSym(d.deck, topCard(d.players[pi].hand), topCard(d.middle));
     var c = d.middle.pop();
     if (c == null) return d;
     d.players[pi].hand.push(c);
     return flashOk(d, "⏱ " + name + " war schneller!", sym);
   }
   if (V === "brunnen") {
-    var sym2 = matchSym(d.deck, top(d.players[pi].hand), top(d.middle));
+    var sym2 = matchSym(d.deck, topCard(d.players[pi].hand), topCard(d.middle));
     var c2 = d.players[pi].hand.pop();
     if (c2 == null) return d;
     d.middle.push(c2);
@@ -556,7 +556,7 @@ function botClaimState(s, pi) {
     var others = d.players.map(function (_, i) { return i; }).filter(function (i) { return i !== pi; });
     if (!others.length) return d;
     var v = others[Math.floor(Math.random() * others.length)];
-    var sym3 = matchSym(d.deck, top(d.middle), top(d.players[v].hand));
+    var sym3 = matchSym(d.deck, topCard(d.middle), topCard(d.players[v].hand));
     var c3 = d.middle.pop();
     if (c3 == null) return d;
     d.players[v].hand.push(c3);
@@ -566,7 +566,7 @@ function botClaimState(s, pi) {
     var rec = d.players.map(function (_, i) { return i; }).filter(function (i) { return i !== pi && d.players[i].hand.length > 0; });
     if (d.players[pi].hand.length === 0 || !rec.length) return d;
     var v2 = rec[Math.floor(Math.random() * rec.length)];
-    var sym4 = matchSym(d.deck, top(d.players[pi].hand), top(d.players[v2].hand));
+    var sym4 = matchSym(d.deck, topCard(d.players[pi].hand), topCard(d.players[v2].hand));
     var moved = d.players[pi].hand.slice();
     d.players[v2].hand = d.players[v2].hand.concat(moved);
     d.players[pi].hand = [];
@@ -1008,53 +1008,53 @@ function tableHTML() {
   if (V === "turm") {
     var botCards = s.players.map(function (pl, pi) { return { pl: pl, pi: pi }; })
       .filter(function (x) { return x.pl.isBot; })
-      .map(function (x) { return zoneHTML(top(x.pl.hand), SIZE_S, { label: x.pl.name, sub: x.pl.hand.length + " Karten" }); }).join("");
+      .map(function (x) { return zoneHTML(topCard(x.pl.hand), SIZE_S, { label: x.pl.name, sub: x.pl.hand.length + " Karten" }); }).join("");
     if (cfg.humans === 1) {
       out = '<div class="col">' +
         (botCards ? '<div class="rowwrap">' + botCards + "</div>" : "") +
-        zoneHTML(top(s.middle), SIZE_L, { label: "Mitte", sub: s.middle.length + " Karten" }) +
-        zoneHTML(top(s.players[0].hand), SIZE_L, { label: "Deine Karte", sub: s.players[0].hand.length + " Karten", tap: { owner: 0, h: 0 }, ring: locked0() ? "#FC6255" : null }) +
+        zoneHTML(topCard(s.middle), SIZE_L, { label: "Mitte", sub: s.middle.length + " Karten" }) +
+        zoneHTML(topCard(s.players[0].hand), SIZE_L, { label: "Deine Karte", sub: s.players[0].hand.length + " Karten", tap: { owner: 0, h: 0 }, ring: locked0() ? "#FC6255" : null }) +
         "</div>";
     } else {
       out = '<div class="col">' +
-        zoneHTML(top(s.players[humanIdx(0)].hand), SIZE_LD, { label: "Spieler 1 (oben)", tap: { owner: humanIdx(0), h: 0 } }) +
-        zoneHTML(top(s.middle), SIZE_LD, { label: "Mitte", sub: s.middle.length + " Karten" }) +
-        zoneHTML(top(s.players[humanIdx(1)].hand), SIZE_LD, { label: "Spieler 2 (unten)", tap: { owner: humanIdx(1), h: 1 } }) +
+        zoneHTML(topCard(s.players[humanIdx(0)].hand), SIZE_LD, { label: "Spieler 1 (oben)", tap: { owner: humanIdx(0), h: 0 } }) +
+        zoneHTML(topCard(s.middle), SIZE_LD, { label: "Mitte", sub: s.middle.length + " Karten" }) +
+        zoneHTML(topCard(s.players[humanIdx(1)].hand), SIZE_LD, { label: "Spieler 2 (unten)", tap: { owner: humanIdx(1), h: 1 } }) +
         (botCards ? '<div class="rowwrap">' + botCards + "</div>" : "") +
         "</div>";
     }
   } else if (V === "brunnen") {
     if (cfg.humans === 1) {
       out = '<div class="col">' +
-        zoneHTML(top(s.middle), SIZE_L, { label: "Mitte" }) +
-        zoneHTML(top(s.players[0].hand), SIZE_L, { label: "Deine Karte", sub: s.players[0].hand.length + " übrig", tap: { owner: 0, h: 0 }, ring: locked0() ? "#FC6255" : null }) +
+        zoneHTML(topCard(s.middle), SIZE_L, { label: "Mitte" }) +
+        zoneHTML(topCard(s.players[0].hand), SIZE_L, { label: "Deine Karte", sub: s.players[0].hand.length + " übrig", tap: { owner: 0, h: 0 }, ring: locked0() ? "#FC6255" : null }) +
         "</div>";
     } else {
       out = '<div class="col">' +
-        zoneHTML(top(s.players[humanIdx(0)].hand), SIZE_LD, { label: "Spieler 1 (oben)", sub: s.players[humanIdx(0)].hand.length + " übrig", tap: { owner: humanIdx(0), h: 0 } }) +
-        zoneHTML(top(s.middle), SIZE_LD, { label: "Mitte" }) +
-        zoneHTML(top(s.players[humanIdx(1)].hand), SIZE_LD, { label: "Spieler 2 (unten)", sub: s.players[humanIdx(1)].hand.length + " übrig", tap: { owner: humanIdx(1), h: 1 } }) +
+        zoneHTML(topCard(s.players[humanIdx(0)].hand), SIZE_LD, { label: "Spieler 1 (oben)", sub: s.players[humanIdx(0)].hand.length + " übrig", tap: { owner: humanIdx(0), h: 0 } }) +
+        zoneHTML(topCard(s.middle), SIZE_LD, { label: "Mitte" }) +
+        zoneHTML(topCard(s.players[humanIdx(1)].hand), SIZE_LD, { label: "Spieler 2 (unten)", sub: s.players[humanIdx(1)].hand.length + " übrig", tap: { owner: humanIdx(1), h: 1 } }) +
         "</div>";
     }
   } else if (V === "kartoffel" || V === "geschenk") {
     var victimZones = s.players.map(function (pl, pi) { return { pl: pl, pi: pi }; })
       .filter(function (x) { return x.pl.isBot; })
-      .map(function (x) { return zoneHTML(top(x.pl.hand), SIZE_M, { label: x.pl.name, sub: x.pl.hand.length + " Karten", tap: { owner: x.pi }, hi: hiSym }); }).join("");
+      .map(function (x) { return zoneHTML(topCard(x.pl.hand), SIZE_M, { label: x.pl.name, sub: x.pl.hand.length + " Karten", tap: { owner: x.pi }, hi: hiSym }); }).join("");
     if (cfg.humans === 1) {
-      var ownZone = zoneHTML(top(s.players[0].hand), SIZE_M, { label: "Deine Karte", sub: s.players[0].hand.length + " Karten", ring: locked0() ? "#FC6255" : null });
+      var ownZone = zoneHTML(topCard(s.players[0].hand), SIZE_M, { label: "Deine Karte", sub: s.players[0].hand.length + " Karten", ring: locked0() ? "#FC6255" : null });
       if (V === "kartoffel") {
         out = '<div class="col">' + ownZone + '<div class="rowwrap">' + victimZones + "</div></div>";
       } else {
         out = '<div class="col">' +
-          zoneHTML(top(s.middle), SIZE_L, { label: "Mitte", sub: s.middle.length + " Karten" }) +
+          zoneHTML(topCard(s.middle), SIZE_L, { label: "Mitte", sub: s.middle.length + " Karten" }) +
           '<div class="rowwrap">' + victimZones + "</div>" + ownZone + "</div>";
       }
     } else {
       var z1 = humanIdx(0), z2 = humanIdx(1);
       out = '<div class="col">' +
-        zoneHTML(top(s.players[z1].hand), SIZE_LD, { label: "Spieler 1", sub: s.players[z1].hand.length + " Karten", tap: { owner: z1 }, hi: hiSym }) +
-        (V === "geschenk" ? zoneHTML(top(s.middle), SIZE_LD, { label: "Mitte", sub: s.middle.length + " Karten" }) : "") +
-        zoneHTML(top(s.players[z2].hand), SIZE_LD, { label: "Spieler 2", sub: s.players[z2].hand.length + " Karten", tap: { owner: z2 }, hi: hiSym }) +
+        zoneHTML(topCard(s.players[z1].hand), SIZE_LD, { label: "Spieler 1", sub: s.players[z1].hand.length + " Karten", tap: { owner: z1 }, hi: hiSym }) +
+        (V === "geschenk" ? zoneHTML(topCard(s.middle), SIZE_LD, { label: "Mitte", sub: s.middle.length + " Karten" }) : "") +
+        zoneHTML(topCard(s.players[z2].hand), SIZE_LD, { label: "Spieler 2", sub: s.players[z2].hand.length + " Karten", tap: { owner: z2 }, hi: hiSym }) +
         buzzersHTML() + "</div>";
     }
   } else {
