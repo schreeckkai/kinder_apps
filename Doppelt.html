@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doppelt</title>
+<style>
+:root{--bg:#0b0f14;--panel:rgba(255,255,255,.05);--line:rgba(255,255,255,.10);--txt:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--blue:#58C4DD;--red:#FC6255;--green:#83C167;--yellow:#FFC241;--purple:#B18CFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit;padding:0}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px}
+h1{font-size:34px;margin:0 0 2px;font-weight:900;letter-spacing:-.02em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:0 0 8px;font-weight:700}
+.sub{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.55}
+.sect{margin-top:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:640px){.grid2{grid-template-columns:repeat(3,1fr)}}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;text-align:left;transition:border-color .15s,background .15s}
+.tile .ic{font-size:22px;line-height:1}
+.tile .nm{font-size:13px;font-weight:800}
+.tile .gl{font-size:11px;color:var(--muted)}
+.setbox{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.lblrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lbl{width:92px;font-size:12px;color:var(--muted)}
+.pill{border-radius:9px;padding:7px 12px;font-size:12px;font-weight:800;background:rgba(255,255,255,.1);color:#cbd5e1}
+.pill.selB{background:var(--blue);color:#0b0f14}
+.pill.selR{background:var(--red);color:#0b0f14}
+.pill.selY{background:var(--yellow);color:#0b0f14}
+.pill.selG{background:var(--green);color:#0b0f14}
+.pill.small{padding:6px 10px;font-size:11px}
+.note{font-size:11px;color:var(--dim)}
+.btn{display:inline-block;border-radius:12px;padding:8px 14px;font-size:13px;font-weight:800;background:rgba(255,255,255,.1);color:#e2e8f0}
+.btn.primary{background:var(--blue);color:#0b0f14}
+.btn.wide{display:block;width:100%;text-align:center;padding:15px;font-size:17px;font-weight:900}
+.btn.green{background:var(--green);color:#0b0f14}
+.btn.redt{background:rgba(252,98,85,.2);color:var(--red)}
+.btn[disabled]{opacity:.4;cursor:default}
+.links{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
+.info{font-size:11px;color:var(--dim)}
+.gcol{border-radius:12px;padding:12px;border:1px solid;margin-top:10px}
+.gcol .gtitle{font-weight:800;margin-bottom:4px}
+.gcol p{font-size:13px;color:#cbd5e1;margin:0;line-height:1.55}
+.inp,.ta{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:10px;font-size:14px;outline:none;font-family:inherit;color:var(--txt)}
+.ta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;resize:vertical}
+.inp:focus,.ta:focus{border-color:var(--blue)}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px}
+.setrow .snm{font-size:14px;font-weight:800}
+.setrow .own{font-size:10px;color:var(--green)}
+.setrow .sinf{font-size:11px;color:var(--dim)}
+.preview{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px}
+.game{display:flex;flex-direction:column;min-height:100vh}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 0}
+.hbtn{border-radius:9px;background:rgba(255,255,255,.1);padding:7px 11px;font-size:12px;font-weight:800}
+.hname{display:flex;align-items:center;gap:8px}
+.hname .vic{font-size:20px}
+.hname .vt{font-size:14px;font-weight:900;line-height:1.1;text-align:right}
+.hname .vs{font-size:10px;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px 12px 0}
+.chip{border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;background:rgba(255,255,255,.1);color:#cbd5e1}
+.chip.hum{background:rgba(88,196,221,.2);color:var(--blue)}
+.hint{text-align:center;font-size:11px;color:var(--muted);padding:8px 14px 4px;line-height:1.5}
+.table{flex:1;padding:12px 12px 110px}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.rowwrap{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.zone{display:flex;flex-direction:column;align-items:center;gap:4px}
+.zlbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);text-align:center}
+.zlbl .zs{color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0}
+.card{position:relative;flex-shrink:0;border-radius:999px;background:#fff;border:1px solid #cbd5e1;container-type:inline-size}
+.sym{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:pointer;user-select:none}
+.nosym{position:absolute;transform:translate(-50%,-50%);line-height:1;user-select:none}
+.glyph{font-weight:800;white-space:nowrap;font-family:Georgia,"Times New Roman",serif}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stackinfo{font-size:11px;color:var(--dim)}
+.banner{position:fixed;left:0;right:0;bottom:96px;display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:20}
+.bpanel{max-width:92vw;background:rgba(15,23,32,.95);border:1px solid var(--line);border-radius:12px;padding:9px 16px;font-size:13px;font-weight:800;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.bpanel .bterm{margin-top:4px;font-size:12px;font-weight:600;color:var(--yellow)}
+.bpanel.err{background:var(--red);color:#0b0f14}
+.bpanel.okg{background:var(--green);color:#0b0f14}
+.bpanel.inf{color:#e2e8f0}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:40;overflow-y:auto}
+.ovl .panelwrap{max-width:380px;margin:8vh auto;padding:0 16px}
+.panel{background:#10161d;border:1px solid var(--line);border-radius:16px;padding:20px}
+.panel .big{font-size:44px;text-align:center}
+.panel h3{margin:8px 0 2px;text-align:center;font-size:19px;font-weight:900}
+.panel .psub{font-size:11px;color:var(--dim);text-align:center;margin:0}
+.rrow{display:flex;justify-content:space-between;align-items:center;border-radius:9px;padding:8px 12px;font-size:13px;background:rgba(255,255,255,.05);color:#cbd5e1;margin-top:6px}
+.rrow.hum{background:rgba(88,196,221,.2);color:var(--blue);font-weight:800}
+.btnrow{display:flex;gap:8px;margin-top:18px}
+.btnrow .grow{flex:1}
+.buzzrow{display:flex;justify-content:space-between;gap:12px;padding:0 8px}
+.buzzer{border-radius:12px;padding:13px 22px;font-size:13px;font-weight:900;background:rgba(255,255,255,.08);color:var(--muted);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.buzzer.on{color:#0b0f14}
+.ruleswrap{max-width:640px;margin:0 auto;padding:24px 16px}
+.ruleswrap .back{display:flex;justify-content:flex-end;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+
+/* ============ Utilities ============ */
+
+function mulberry32(a) {
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(arr, rnd) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(rnd() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function esc(x) {
+  return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ============ Kartenspiel-Mathematik (projektive Ebene) ============ */
+
+function buildDeck(n) {
+  var cards = [];
+  var aff = function (x, y) { return x * n + y; };
+  var infM = function (m) { return n * n + m; };
+  var infInf = n * n + n;
+  for (var m = 0; m < n; m++) {
+    for (var c = 0; c < n; c++) {
+      var line = [];
+      for (var x = 0; x < n; x++) line.push(aff(x, (m * x + c) % n));
+      line.push(infM(m));
+      cards.push(line);
+    }
+  }
+  for (var a = 0; a < n; a++) {
+    var vline = [];
+    for (var y = 0; y < n; y++) vline.push(aff(a, y));
+    vline.push(infInf);
+    cards.push(vline);
+  }
+  var last = [];
+  for (var mi = 0; mi < n; mi++) last.push(infM(mi));
+  last.push(infInf);
+  cards.push(last);
+  return cards;
+}
+
+function pickOrder(symCount) {
+  if (symCount >= 57) return 7;
+  if (symCount >= 31) return 5;
+  if (symCount >= 13) return 3;
+  if (symCount >= 7) return 2;
+  return 0;
+}
+
+function findTriple(grid, deck) {
+  for (var s = 0; s < 57; s++) {
+    var idx = [];
+    for (var i = 0; i < grid.length; i++) {
+      if (deck[grid[i]].indexOf(s) >= 0) idx.push(i);
+      if (idx.length >= 3) return { sym: s, idx: idx };
+    }
+  }
+  return null;
+}
+
+/* ============ Symbol-Sets (variable Wissensbasis) ============ */
+
+var PALETTE = ["#e63946","#e76f00","#b8860b","#2a7f3f","#1d6fb8","#6d3fb3","#c3317f","#0e8a8a","#a0522d","#475569"];
+
+function symIsText(t) { return /[A-Za-z0-9]/.test(t); }
+
+function textFactor(t) {
+  var len = Array.from(t).length;
+  if (len <= 2) return 0.9;
+  if (len <= 4) return 0.68;
+  if (len <= 6) return 0.52;
+  if (len <= 8) return 0.42;
+  return 0.34;
+}
+
+var BUILTIN_SETS = [
+  { id: "klassik", name: "Klassik", symbols: [
+    "🐕","🐈","🐇","🐿️","🦔","🦇","🐻","🦊","🐺","🦁","🐯","🐎","🦓","🦌","🐮","🐖","🐐","🐪","🐘","🦏","🦒","🐀","🐼","🐨","🦉","🦅","🦆","🐦","🐧","🐸","🐙","🦀","🦋","🐝","🐞","🌻","🌵","🍀","🍁","⭐","🌙","☀️","⚡","🔥","💧","❄️","🎈","🎧","🎸","⛵","🚗","✈️","⚽","🔑","💡","🎩","🍎"
+  ] },
+  { id: "tiere", name: "Tiere", symbols: [
+    "🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵","🐔","🐧","🐦","🦆","🦅","🦉","🐺","🐗","🐴","🦄","🐝","🐛","🦋","🐌","🐞","🐜","🐢","🐍","🐙","🦀","🐠","🐟","🐬","🐳","🦈","🐊","🐅","🐆","🦓","🦒","🐘","🦔","🦇","🦙","🐐","🦌","🐕","🐈","🦩","🦜","🦥","🦦","🐇"
+  ] },
+  { id: "essen", name: "Essen & Trinken", symbols: [
+    "🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🍒","🍑","🥭","🍍","🥝","🍅","🥑","🥦","🥕","🌽","🥔","🍞","🥐","🥖","🧀","🍗","🍖","🌭","🍔","🍟","🍕","🥪","🌮","🥗","🍝","🍜","🍣","🍰","🎂","🍫","🍬","🍭","🍩","☕","🍵","🥤","🍺","🍷","🥛","🍚","🥟","🍦","🍧","🥨","🥞","🧇","🥯","🍢","🍿"
+  ] },
+  { id: "mathe", name: "Mathe & Physik", symbols: [
+    "π","Σ","√","∞","∫","Δ","∠","°","±","×","÷","≈","≠","≤","≥","≡","∅","∈","∪","∩","⊂","⊥","∥","→","↔","∇","∝","α","β","γ","δ","ε","θ","λ","μ","φ","ω","Ω","ℝ","ℕ","ℤ","ℚ","f′","eˣ","sin","cos","tan","ln","log","lim","n!","mod","%","ax","k²","x₀","📐"
+  ], meanings: {
+    "π": "Kreiszahl: Umfang geteilt durch Durchmesser",
+    "Σ": "Summenzeichen",
+    "√": "Quadratwurzel",
+    "∞": "unendlich",
+    "∫": "Integral, Flächeninhalt unter einer Kurve",
+    "Δ": "großes Delta, Differenz oder Veränderung",
+    "∠": "Winkel",
+    "°": "Grad, Einheit für Winkel",
+    "±": "plus oder minus",
+    "×": "Malzeichen",
+    "÷": "Geteiltzeichen",
+    "≈": "ungefähr gleich",
+    "≠": "ungleich",
+    "≤": "kleiner oder gleich",
+    "≥": "größer oder gleich",
+    "≡": "identisch gleich, kongruent",
+    "∅": "leere Menge",
+    "∈": "ist Element von",
+    "∪": "Vereinigungsmenge",
+    "∩": "Schnittmenge",
+    "⊂": "ist Teilmenge von",
+    "⊥": "senkrecht auf",
+    "∥": "parallel",
+    "→": "Zuordnungspfeil",
+    "↔": "Äquivalenzpfeil, genau dann wenn",
+    "∇": "Nabla-Operator, Gradient",
+    "∝": "proportional zu",
+    "α": "Alpha, häufig ein Winkel",
+    "β": "Beta, häufig ein Winkel",
+    "γ": "Gamma, häufig ein Winkel",
+    "δ": "kleines Delta, kleine Änderung",
+    "ε": "Epsilon, beliebig kleine positive Zahl",
+    "θ": "Theta, Winkel",
+    "λ": "Lambda, Wellenlänge",
+    "μ": "Mü, Reibungskoeffizient",
+    "φ": "Phi, Winkel oder Goldener Schnitt",
+    "ω": "kleines Omega, Kreisfrequenz",
+    "Ω": "Ohm, Einheit des elektrischen Widerstands",
+    "ℝ": "Menge der reellen Zahlen",
+    "ℕ": "Menge der natürlichen Zahlen",
+    "ℤ": "Menge der ganzen Zahlen",
+    "ℚ": "Menge der rationalen Zahlen",
+    "f′": "erste Ableitung von f",
+    "eˣ": "Exponentialfunktion",
+    "sin": "Sinus: Gegenkathete durch Hypotenuse",
+    "cos": "Kosinus: Ankathete durch Hypotenuse",
+    "tan": "Tangens: Gegenkathete durch Ankathete",
+    "ln": "natürlicher Logarithmus, zur Basis e",
+    "log": "Logarithmus",
+    "lim": "Grenzwert",
+    "n!": "Fakultät: Produkt aller Zahlen von 1 bis n",
+    "mod": "Divisionsrest",
+    "%": "Prozent",
+    "ax": "lineare Funktion mit Steigung a",
+    "k²": "Quadrat von k, Fläche eines Quadrats",
+    "x₀": "x null, Startwert",
+    "📐": "Geodreieck, Winkel messen und zeichnen"
+  } },
+  { id: "mathe-klein", name: "Mathe-Begriffe (klein)", symbols: ["sin","cos","tan","ln","f′","∫","Σ","√","π","∞","Δ","lim","eˣ"], meanings: {
+    "sin": "Sinus: Gegenkathete durch Hypotenuse",
+    "cos": "Kosinus: Ankathete durch Hypotenuse",
+    "tan": "Tangens: Gegenkathete durch Ankathete",
+    "ln": "natürlicher Logarithmus, zur Basis e",
+    "f′": "erste Ableitung von f",
+    "∫": "Integral, Flächeninhalt unter einer Kurve",
+    "Σ": "Summenzeichen",
+    "√": "Quadratwurzel",
+    "π": "Kreiszahl: Umfang geteilt durch Durchmesser",
+    "∞": "unendlich",
+    "Δ": "großes Delta, Differenz oder Veränderung",
+    "lim": "Grenzwert",
+    "eˣ": "Exponentialfunktion"
+  } }
+];
+
+var EXAMPLE_SET = ["Tafel","Heft","Kugel","Zeugnis","Sport","Pause","Ferien","Klausur","Tisch","Buch","Stift","Uhr","Tür"];
+
+var LS_KEY = "doppelt-sets-v1";
+
+function loadCustomSets() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return [];
+    var parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed.filter(function (x) { return x && x.id && x.name && Array.isArray(x.symbols); });
+  } catch (e) { /* ignore */ }
+  return [];
+}
+
+function persistCustomSets() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(customSets)); } catch (e) { /* ignore */ }
+}
+
+/* ============ Varianten, Regeln, Hinweise ============ */
+
+var VARIANTS = [
+  { id: "turm", name: "Der Turm", icon: "🗼", color: "#FFC241", goal: "Die meisten Karten sammeln" },
+  { id: "brunnen", name: "Der Brunnen", icon: "🪣", color: "#58C4DD", goal: "Als Erster alle Karten loswerden" },
+  { id: "kartoffel", name: "Heiße Kartoffel", icon: "🥔", color: "#FC6255", goal: "Über Runden die wenigsten Karten sammeln" },
+  { id: "geschenk", name: "Das vergiftete Geschenk", icon: "🎁", color: "#83C167", goal: "Am Ende die wenigsten Karten haben" },
+  { id: "drilling", name: "Drilling", icon: "3️⃣", color: "#B18CFF", goal: "Drillinge finden und Karten mitnehmen" }
+];
+
+var RULES = {
+  turm: "Jeder erhält eine verdeckte Karte, die übrigen Karten kommen als aufgedeckten Stapel in die Mitte. Alle drehen ihre Karte gleichzeitig um. Wer zuerst das gemeinsame Symbol zwischen seiner Karte und der Mitte benennt, legt die Mittelkarte auf seinen Stapel: sein Turm. Die oberste Karte des Turms ist die neue Vergleichskarte. Gewonnen hat, wer am Ende die meisten Karten gesammelt hat.",
+  brunnen: "Eine Karte liegt aufgedeckt in der Mitte, die restlichen Karten werden so gleichmäßig wie möglich verdeckt an alle verteilt. Jeder vergleicht die oberste Karte seines Stapels mit der Karte in der Mitte. Wer das gemeinsame Symbol zuerst benennt, legt seine Karte offen auf den Mittelstapel, der damit zur neuen Vergleichskarte wird. Gewinner ist, wer zuerst alle Karten losgeworden ist.",
+  kartoffel: "Eine Partie besteht aus mehreren Runden. In jeder Runde erhält jeder eine verdeckte Karte, alle drehen gleichzeitig um. Wer als Erster ein gemeinsames Symbol zwischen seiner Karte und der eines Mitspielers findet, benennt es und legt alle seine Karten auf den Stapel des Mitspielers. Die oberste Karte ist immer die aktuelle Vergleichskarte. Sobald ein einziger Spieler alle Karten auf der Hand hat, endet die Runde; er legt die Karten vor sich ab. Nach der letzten Runde gewinnt, wer die wenigsten Karten vor sich liegen hat.",
+  geschenk: "Jeder erhält eine verdeckte Karte, die übrigen Karten liegen aufgedeckt als Stapel in der Mitte. Alle drehen gleichzeitig um. Wer zuerst ein gemeinsames Symbol zwischen der obersten Mittelkarte und der Karte eines Mitspielers findet, benennt es und legt die Mittelkarte auf den Stapel dieses Mitspielers: das vergiftete Geschenk. Die neue oberste Mittelkarte wird zur Vergleichskarte. Gewonnen hat, wer am Ende die wenigsten Karten hat.",
+  drilling: "Mit dem Stapel werden 9 Karten aufgedeckt in die Mitte gelegt. Alle suchen gleichzeitig ein Symbol, das auf 3 Karten gleichzeitig vorkommt. Wer es zuerst benennt, nimmt sich diese 3 Karten. Danach werden die Lücken vom Stapel aufgefüllt. Es wird weitergespielt, bis weniger als 9 Karten ausliegen und kein Drilling mehr darunter ist. Die meisten Karten gewinnen."
+};
+
+var HINT_SOLO = {
+  turm: "Tippe das gemeinsame Symbol auf DEINER Karte an (Vergleich mit der Mitte).",
+  brunnen: "Tippe das gemeinsame Symbol auf DEINER obersten Karte an (Vergleich mit der Mitte).",
+  kartoffel: "Tippe auf einer Bot-Karte das Symbol an, das auch auf deiner Karte liegt: Deine Hand wandert dorthin.",
+  geschenk: "Tippe auf einer Bot-Karte das Symbol an, das auch auf der Mittelkarte liegt: Das Gift wandert dorthin.",
+  drilling: "Tippe ein Symbol an, das auf mindestens 3 der ausgelegten Karten liegt."
+};
+
+var HINT_DUO = {
+  turm: "Oben spielt Spieler 1, unten Spieler 2. Jede/r tippt das gemeinsame Symbol auf der eigenen Karte an.",
+  brunnen: "Oben spielt Spieler 1, unten Spieler 2. Jede/r tippt das gemeinsame Symbol auf der eigenen Karte an.",
+  kartoffel: "Zwei Schritte: erst das Symbol auf der Karte des anderen antippen, dann den eigenen Buzzer.",
+  geschenk: "Zwei Schritte: erst das Symbol auf der Karte des anderen antippen, dann den eigenen Buzzer.",
+  drilling: "Zwei Schritte: erst das Symbol antippen, dann den eigenen Buzzer."
+};
+
+function maxBots(variant, humans) {
+  if (humans === 2 && (variant === "kartoffel" || variant === "geschenk")) return 0;
+  return humans === 1 ? 3 : 2;
+}
+
+function duoStepVariant(variant) {
+  return variant === "kartoffel" || variant === "geschenk" || variant === "drilling";
+}
+
+/* ============ Spiel-Engine ============ */
+
+function top(hand) { return hand.length ? hand[hand.length - 1] : -1; }
+
+function matchSym(deck, c1, c2) {
+  if (c1 < 0 || c2 < 0 || !deck[c1] || !deck[c2]) return -1;
+  for (var i = 0; i < deck[c1].length; i++) {
+    if (deck[c2].indexOf(deck[c1][i]) >= 0) return deck[c1][i];
+  }
+  return -1;
+}
+
+function draft(s) {
+  return {
+    cfg: s.cfg, sym: s.sym, meanings: s.meanings, deck: s.deck,
+    players: s.players.map(function (p) { return { name: p.name, isBot: p.isBot, human: p.human, hand: p.hand.slice(), collected: p.collected }; }),
+    middle: s.middle.slice(), grid: s.grid.slice(), stack: s.stack.slice(),
+    phase: s.phase, beat: s.beat, round: s.round, roundOver: s.roundOver,
+    note: s.note, noteId: s.noteId, flashMsg: s.flashMsg, flashTerm: s.flashTerm,
+    locks: s.locks.slice(), pending: s.pending, result: s.result
+  };
+}
+
+function noteOf(d, msg, kind) {
+  d.noteId = d.noteId + 1;
+  d.note = { msg: msg, kind: kind, id: d.noteId };
+  return d;
+}
+
+function flashOk(d, msg, term) {
+  d.phase = "flash";
+  d.flashMsg = msg;
+  d.flashTerm = term != null ? term : null;
+  d.pending = null;
+  return d;
+}
+
+function personPhrase(name, duForm, thirdForm) {
+  return name === "Du" ? duForm : name + " " + thirdForm;
+}
+
+function wrongTap(d, h) {
+  d.locks[h] = Date.now() + 1200;
+  return noteOf(d, "❌ Falsch! Du bist kurz gesperrt.", "err");
+}
+
+function initGame(cfg, symset) {
+  var symbols = symset.symbols;
+  var order = pickOrder(symbols.length);
+  var N = order * order + order + 1;
+  var sym = symbols.slice(0, N);
+  var meanings = sym.map(function (t) { return (symset.meanings && symset.meanings[t]) || null; });
+  var rnd = mulberry32(((Date.now() % 1000000) + 13) | 0);
+  var deck = buildDeck(order).map(function (card) { return shuffle(card, rnd); });
+  var cards = shuffle(Array.from({ length: N }, function (_, i) { return i; }), rnd);
+  var humans = cfg.humans;
+  var names = humans === 1 ? ["Du"] : ["Spieler 1", "Spieler 2"];
+  var players = [];
+  for (var h = 0; h < humans; h++) {
+    players.push({ name: names[h], isBot: false, human: h, hand: [], collected: 0 });
+  }
+  for (var b = 0; b < cfg.bots; b++) {
+    players.push({ name: "Bot " + (b + 1), isBot: true, human: -1, hand: [], collected: 0 });
+  }
+  var P = players.length;
+  var middle = [], grid = [], stack = [];
+  var V = cfg.variant;
+  if (V === "turm" || V === "geschenk") {
+    players.forEach(function (pl, i) { pl.hand = [cards[i]]; });
+    middle = cards.slice(P);
+  } else if (V === "brunnen") {
+    middle = [cards[0]];
+    cards.slice(1).forEach(function (c, k) { players[k % P].hand.push(c); });
+  } else if (V === "kartoffel") {
+    stack = cards.slice();
+    players.forEach(function (pl) { pl.hand = [stack.shift()]; });
+    var maxRounds = 1 + Math.floor(stack.length / P);
+    if (cfg.rounds > maxRounds) {
+      cfg = Object.assign({}, cfg, { rounds: Math.max(1, maxRounds) });
+    }
+  } else {
+    var g = Math.min(9, cards.length);
+    grid = cards.slice(0, g);
+    stack = cards.slice(g);
+  }
+  return {
+    cfg: cfg, sym: sym, meanings: meanings, deck: deck, players: players,
+    middle: middle, grid: grid, stack: stack,
+    phase: "claim", beat: 0, round: 1, roundOver: false,
+    note: null, noteId: 0, flashMsg: null, flashTerm: null,
+    locks: [0, 0], pending: null, result: null
+  };
+}
+
+function checkKartoffelRound(d, okMsg, term) {
+  var holders = d.players.filter(function (pl) { return pl.hand.length > 0; });
+  if (holders.length === 1) {
+    var loser = holders[0];
+    loser.collected += loser.hand.length;
+    d.roundOver = true;
+    return flashOk(d, okMsg + " Runde " + d.round + ": " + personPhrase(loser.name, "Du hältst", "hält") + " alle Karten!", term);
+  }
+  return flashOk(d, okMsg, term);
+}
+
+function applyHumanClaim(s, h, info) {
+  if (s.phase !== "claim") return s;
+  if (Date.now() < s.locks[h]) return noteOf(draft(s), "Noch kurz gesperrt, etwas Geduld!", "err");
+  var p = -1;
+  for (var i = 0; i < s.players.length; i++) {
+    if (!s.players[i].isBot && s.players[i].human === h) { p = i; break; }
+  }
+  if (p < 0) return s;
+  var d = draft(s);
+  d.pending = null;
+  var V = d.cfg.variant;
+  if (V === "turm" || V === "brunnen") {
+    if (info.owner !== p) return noteOf(d, "Tippe auf deiner eigenen Karte!", "err");
+    var my = top(d.players[p].hand);
+    var mid = top(d.middle);
+    if (my < 0 || mid < 0) return d;
+    if (d.deck[mid].indexOf(info.sym) < 0) return wrongTap(d, h);
+    if (V === "turm") {
+      var c1 = d.middle.pop();
+      d.players[p].hand.push(c1);
+      return flashOk(d, "✅ " + personPhrase(d.players[p].name, "Du nimmst", "nimmt") + " die Mittelkarte!", info.sym);
+    }
+    var c2 = d.players[p].hand.pop();
+    d.middle.push(c2);
+    return flashOk(d, "✅ " + personPhrase(d.players[p].name, "Du legst", "legt") + " ab!", info.sym);
+  }
+  if (V === "geschenk") {
+    var v = info.owner;
+    if (v === p) return noteOf(d, "Du kannst dich nicht selbst beschenken!", "err");
+    var mid2 = top(d.middle);
+    if (mid2 < 0) return d;
+    if (d.deck[mid2].indexOf(info.sym) < 0) return wrongTap(d, h);
+    var c3 = d.middle.pop();
+    d.players[v].hand.push(c3);
+    return flashOk(d, "🎁 " + personPhrase(d.players[p].name, "Du beschenkst", "beschenkt") + " " + d.players[v].name + "!", info.sym);
+  }
+  if (V === "kartoffel") {
+    var v2 = info.owner;
+    if (v2 === p) return noteOf(d, "Nicht an die eigene Karte abgeben!", "err");
+    var my2 = top(d.players[p].hand);
+    var vt = top(d.players[v2].hand);
+    if (my2 < 0) return noteOf(d, "Du hast keine Karten mehr in dieser Runde.", "info");
+    if (vt < 0) return d;
+    if (d.deck[my2].indexOf(info.sym) < 0) return wrongTap(d, h);
+    var moved = d.players[p].hand.slice();
+    d.players[v2].hand = d.players[v2].hand.concat(moved);
+    d.players[p].hand = [];
+    return checkKartoffelRound(d, "🔥 " + personPhrase(d.players[p].name, "Du gibst", "gibt") + " " + moved.length + " Karte(n) an " + d.players[v2].name + "!", info.sym);
+  }
+  var hits = [];
+  d.grid.forEach(function (c, gi) {
+    if (d.deck[c].indexOf(info.sym) >= 0) hits.push(gi);
+  });
+  if (hits.length < 3) return wrongTap(d, h);
+  var take = hits.slice();
+  if (info.cardIdx != null && take.indexOf(info.cardIdx) >= 0) {
+    take = [info.cardIdx].concat(take.filter(function (i2) { return i2 !== info.cardIdx; }));
+  }
+  take = take.slice(0, 3);
+  take.sort(function (a, b) { return b - a; });
+  take.forEach(function (i3) { d.grid.splice(i3, 1); });
+  while (d.grid.length < 9 && d.stack.length > 0) d.grid.push(d.stack.shift());
+  d.players[p].collected += 3;
+  return flashOk(d, "✅ " + personPhrase(d.players[p].name, "Du nimmst", "nimmt") + " 3 Karten!", info.sym);
+}
+
+function botClaimState(s, pi) {
+  var d = draft(s);
+  var V = d.cfg.variant;
+  var name = d.players[pi].name;
+  if (V === "turm") {
+    var sym = matchSym(d.deck, top(d.players[pi].hand), top(d.middle));
+    var c = d.middle.pop();
+    if (c == null) return d;
+    d.players[pi].hand.push(c);
+    return flashOk(d, "⏱ " + name + " war schneller!", sym);
+  }
+  if (V === "brunnen") {
+    var sym2 = matchSym(d.deck, top(d.players[pi].hand), top(d.middle));
+    var c2 = d.players[pi].hand.pop();
+    if (c2 == null) return d;
+    d.middle.push(c2);
+    return flashOk(d, "⏱ " + name + " legt ab!", sym2);
+  }
+  if (V === "geschenk") {
+    var others = d.players.map(function (_, i) { return i; }).filter(function (i) { return i !== pi; });
+    if (!others.length) return d;
+    var v = others[Math.floor(Math.random() * others.length)];
+    var sym3 = matchSym(d.deck, top(d.middle), top(d.players[v].hand));
+    var c3 = d.middle.pop();
+    if (c3 == null) return d;
+    d.players[v].hand.push(c3);
+    return flashOk(d, "⏱ " + name + " beschenkt " + d.players[v].name + "!", sym3);
+  }
+  if (V === "kartoffel") {
+    var rec = d.players.map(function (_, i) { return i; }).filter(function (i) { return i !== pi && d.players[i].hand.length > 0; });
+    if (d.players[pi].hand.length === 0 || !rec.length) return d;
+    var v2 = rec[Math.floor(Math.random() * rec.length)];
+    var sym4 = matchSym(d.deck, top(d.players[pi].hand), top(d.players[v2].hand));
+    var moved = d.players[pi].hand.slice();
+    d.players[v2].hand = d.players[v2].hand.concat(moved);
+    d.players[pi].hand = [];
+    return checkKartoffelRound(d, "⏱ " + name + " gibt " + moved.length + " Karte(n) an " + d.players[v2].name + "!", sym4);
+  }
+  var trip = findTriple(d.grid, d.deck);
+  if (!trip) return d;
+  var take = trip.idx.slice(0, 3).sort(function (a, b) { return b - a; });
+  take.forEach(function (i) { d.grid.splice(i, 1); });
+  while (d.grid.length < 9 && d.stack.length > 0) d.grid.push(d.stack.shift());
+  d.players[pi].collected += 3;
+  return flashOk(d, "⏱ " + name + " nimmt 3 Karten!", trip.sym);
+}
+
+function overState(d) {
+  d.phase = "over";
+  d.flashMsg = null;
+  d.flashTerm = null;
+  var V = d.cfg.variant;
+  var raw = d.players.map(function (pl) {
+    return {
+      name: pl.name, human: !pl.isBot,
+      value: (V === "turm" || V === "brunnen" || V === "geschenk") ? pl.hand.length : pl.collected
+    };
+  });
+  var more = V === "turm" || V === "drilling";
+  raw.sort(function (a, b) { return more ? b.value - a.value : a.value - b.value; });
+  var unit = V === "brunnen" ? " übrig" : V === "kartoffel" ? " gesammelt" : V === "drilling" ? " genommen" : " Karten";
+  d.result = {
+    winner: raw.length ? raw[0].name : "",
+    tie: raw.length > 1 && raw[0].value === raw[1].value,
+    rows: raw.map(function (r) { return { name: r.name, value: r.value + unit, human: r.human }; }),
+    sub: V === "kartoffel" ? "Nach " + d.round + " Runden" : (V === "turm" || V === "geschenk") ? "Die Mitte ist leer" : ""
+  };
+  return d;
+}
+
+function advanceState(s) {
+  if (s.phase !== "flash") return s;
+  var d = draft(s);
+  var V = d.cfg.variant;
+  if (V === "turm" || V === "geschenk") {
+    if (d.middle.length === 0) return overState(d);
+  }
+  if (V === "brunnen") {
+    if (d.players.some(function (pl) { return pl.hand.length === 0; })) return overState(d);
+  }
+  if (V === "kartoffel") {
+    if (d.roundOver) {
+      if (d.round >= d.cfg.rounds) return overState(d);
+      if (d.stack.length < d.players.length) return overState(d);
+      d.players.forEach(function (pl) { pl.hand = [d.stack.shift()]; });
+      d.roundOver = false;
+      d.round = d.round + 1;
+    }
+  }
+  if (V === "drilling") {
+    if (!findTriple(d.grid, d.deck)) return overState(d);
+  }
+  d.phase = "claim";
+  d.beat = d.beat + 1;
+  d.flashMsg = null;
+  d.flashTerm = null;
+  return d;
+}
+
+function botCanClaim(s, pi) {
+  var V = s.cfg.variant;
+  if (V === "kartoffel") {
+    return s.players[pi].hand.length > 0 && s.players.some(function (pl, i) { return i !== pi && pl.hand.length > 0; });
+  }
+  if (V === "drilling") return !!findTriple(s.grid, s.deck);
+  return true;
+}
+
+function botDelay(difficulty) {
+  var mean = [5200, 3200, 1700][difficulty] || 3200;
+  return mean * (0.55 + Math.random() * 1.05);
+}
+
+/* ============ Karten-Layout ============ */
+
+function layoutFor(k, seed) {
+  var rnd = mulberry32((seed * 7919 + 13) | 0);
+  var rings;
+  if (k >= 8) rings = [[4, 0.6, 0.3], [4, 0.295, 0.235]];
+  else if (k === 6) rings = [[3, 0.58, 0.3], [3, 0.27, 0.25]];
+  else if (k === 4) rings = [[3, 0.55, 0.33], [1, 0, 0.3]];
+  else rings = [[3, 0.5, 0.34]];
+  var out = [];
+  rings.forEach(function (ring) {
+    var cnt = ring[0], r = ring[1], base = ring[2];
+    var phase = rnd() * Math.PI * 2;
+    for (var i = 0; i < cnt; i++) {
+      var ang = phase + (Math.PI * 2 * i) / cnt;
+      var rr = r === 0 ? 0 : r + (rnd() - 0.5) * 0.06;
+      out.push({
+        x: 50 + Math.cos(ang) * rr * 50,
+        y: 50 + Math.sin(ang) * rr * 50,
+        s: base * (0.86 + rnd() * 0.3)
+      });
+    }
+  });
+  return out;
+}
+
+/* ============ App-Zustand & Timer ============ */
+
+var screen = "home";
+var cfg = { variant: "turm", setId: BUILTIN_SETS[0].id, humans: 1, bots: 2, difficulty: 1, rounds: 5 };
+var customSets = [];
+var s = null;
+var showRulesOverlay = false;
+var setEditor = null;
+var botTimers = [];
+var flashTimer = null;
+var noteTimer = null;
+
+function allSets() { return BUILTIN_SETS.concat(customSets); }
+
+function symset() {
+  var sets = allSets();
+  for (var i = 0; i < sets.length; i++) if (sets[i].id === cfg.setId) return sets[i];
+  return sets[0];
+}
+
+function humanIdx(h) {
+  for (var i = 0; i < s.players.length; i++) {
+    if (!s.players[i].isBot && s.players[i].human === h) return i;
+  }
+  return -1;
+}
+
+function clearBotTimers() {
+  botTimers.forEach(clearTimeout);
+  botTimers = [];
+}
+
+function scheduleBots() {
+  clearBotTimers();
+  if (!s || s.phase !== "claim") return;
+  var beat = s.beat;
+  var snapshot = s;
+  s.players.forEach(function (pl, pi) {
+    if (!pl.isBot || !botCanClaim(snapshot, pi)) return;
+    var t = setTimeout(function () {
+      if (s && s.phase === "claim" && s.beat === beat) {
+        s = botClaimState(s, pi);
+        afterClaimUI();
+      }
+    }, botDelay(cfg.difficulty));
+    botTimers.push(t);
+  });
+}
+
+function afterClaimUI() {
+  if (s.phase === "flash") {
+    clearBotTimers();
+    clearTimeout(flashTimer);
+    renderApp();
+    var delay = (s.flashTerm != null && s.meanings[s.flashTerm]) ? 3400 : 1250;
+    flashTimer = setTimeout(onAdvance, delay);
+  } else {
+    renderApp();
+  }
+}
+
+function onAdvance() {
+  s = advanceState(s);
+  if (s.phase === "claim") {
+    renderApp();
+    scheduleBots();
+  } else {
+    renderApp();
+  }
+}
+
+function startGame() {
+  clearTimeout(flashTimer);
+  showRulesOverlay = false;
+  s = initGame(cfg, symset());
+  screen = "game";
+  renderApp();
+  scheduleBots();
+}
+
+/* ============ Aktionen ============ */
+
+function patchCfg(p) {
+  cfg = Object.assign({}, cfg, p);
+  var mb = maxBots(cfg.variant, cfg.humans);
+  if (cfg.bots > mb) cfg.bots = mb;
+}
+
+function claim(h, info) {
+  if (!s || s.phase !== "claim") return;
+  s = applyHumanClaim(s, h, info);
+  afterClaimUI();
+}
+
+function setPending(info) {
+  if (!s || s.phase !== "claim") return;
+  if (Date.now() < s.locks[0]) {
+    s = noteOf(s, "Noch kurz gesperrt!", "err");
+    renderApp();
+    return;
+  }
+  var d = draft(s);
+  d.pending = info;
+  s = noteOf(d, "Symbol gewählt: jetzt den eigenen Buzzer tippen!", "info");
+  renderApp();
+  scheduleNoteClear();
+}
+
+function scheduleNoteClear() {
+  clearTimeout(noteTimer);
+  if (!s || !s.note) return;
+  var id = s.note.id;
+  noteTimer = setTimeout(function () {
+    if (s && s.note && s.note.id === id) {
+      s = draft(s);
+      s.note = null;
+      renderApp();
+    }
+  }, 1900);
+}
+
+/* ============ Set-Editor ============ */
+
+function parseSetLines(text) {
+  var seen = {};
+  var symbols = [];
+  var meanings = {};
+  text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l.length > 0; }).forEach(function (line) {
+    var parts = line.split("|");
+    var sym = parts[0].trim();
+    var meaning = parts.slice(1).join("|").trim();
+    if (!sym || seen[sym]) return;
+    seen[sym] = true;
+    symbols.push(sym);
+    if (meaning) meanings[sym] = meaning;
+  });
+  return { symbols: symbols, meanings: meanings, count: Object.keys(meanings).length };
+}
+
+function saveEditorSet() {
+  var parsed = parseSetLines(setEditor.text);
+  if (!setEditor.name.trim() || parsed.symbols.length < 7) return;
+  var id = setEditor.editId === "new" ? "c" + Date.now() : setEditor.editId;
+  var set = { id: id, name: setEditor.name.trim(), symbols: parsed.symbols, custom: true };
+  if (parsed.count > 0) set.meanings = parsed.meanings;
+  var idx = -1;
+  for (var i = 0; i < customSets.length; i++) if (customSets[i].id === id) { idx = i; break; }
+  if (idx >= 0) customSets[idx] = set; else customSets.push(set);
+  persistCustomSets();
+  setEditor = null;
+  renderApp();
+}
+
+/* ============ Rendering ============ */
+
+function glyphHTML(symId, cqw, symArr) {
+  var t = symArr[symId] || "?";
+  if (symIsText(t)) {
+    var f = textFactor(t);
+    var col = PALETTE[symId % PALETTE.length];
+    return '<span class="glyph" style="font-size:calc(' + cqw + 'cqw * ' + f + ');color:' + col + ';">' + esc(t) + '</span>';
+  }
+  return '<span style="font-size:' + cqw + 'cqw">' + t + '</span>';
+}
+
+function cardHTML(cardId, size, o, deck, symArr) {
+  o = o || {};
+  if (cardId == null || cardId < 0) return '<div class="card" style="width:' + size + '"></div>';
+  var syms = deck[cardId] || [];
+  var lay = layoutFor(syms.length, cardId);
+  var out = "";
+  syms.forEach(function (symId, i) {
+    var pos = lay[i];
+    var cqw = Math.round(pos.s * 1000) / 10;
+    var hi = o.hi != null && o.hi === symId;
+    var attrs = "";
+    if (o.tap) {
+      attrs = ' data-a="sym" data-sym="' + symId + '" data-owner="' + o.tap.owner + '"';
+      if (o.tap.cardIdx != null) attrs += ' data-cardidx="' + o.tap.cardIdx + '"';
+      if (o.tap.h != null) attrs += ' data-h="' + o.tap.h + '"';
+    }
+    var style = "left:" + pos.x + "%;top:" + pos.y + "%;padding:" + Math.round(pos.s * 20) + 'cqw;' + (hi ? "box-shadow:0 0 0 3px #facc15,0 0 14px #facc55;border-radius:50%;" : "");
+    out += '<button type="button" class="sym" ' + attrs + ' style="' + style + '">' + glyphHTML(symId, cqw, symArr) + "</button>";
+  });
+  var ring = o.ring ? "box-shadow:0 0 0 3px " + o.ring + ",0 8px 24px rgba(0,0,0,.4);" : "box-shadow:0 8px 24px rgba(0,0,0,.4);";
+  return '<div class="card" style="width:' + size + ";" + ring + (o.dim ? "opacity:.55;" : "") + '">' + out + "</div>";
+}
+
+function zoneHTML(cardId, size, o) {
+  o = o || {};
+  var lbl = o.label ? '<div class="zlbl">' + esc(o.label) + (o.sub ? '<span class="zs"> · ' + esc(o.sub) + "</span>" : "") + "</div>" : "";
+  return '<div class="zone">' + lbl + cardHTML(cardId, size, o, s.deck, s.sym) + "</div>";
+}
+
+var SIZE_L = "min(58vw, 250px)";
+var SIZE_LD = "min(52vw, 215px)";
+var SIZE_M = "min(36vw, 165px)";
+var SIZE_S = "min(26vw, 115px)";
+var SIZE_G = "min(28vw, 130px)";
+
+function homeHTML() {
+  var sets = allSets();
+  var sel = symset();
+  var order = pickOrder(sel.symbols.length);
+  var N = order * order + order + 1;
+  var vm = null;
+  var tiles = VARIANTS.map(function (v) {
+    var active = cfg.variant === v.id;
+    var style = active ? ' style="border-color:' + v.color + ";background:" + v.color + '1f"' : "";
+    return '<button type="button" class="tile" data-a="variant" data-id="' + v.id + '"' + style + ">" +
+      '<span class="ic">' + v.icon + '</span><span class="nm">' + esc(v.name) + '</span><span class="gl">' + esc(v.goal) + "</span></button>";
+  }).join("");
+  var rulesTile = '<button type="button" class="tile" data-a="screenrules"><span class="ic">📖</span><span class="nm">Alle Regeln</span><span class="gl">Die 5 Spielvarianten</span></button>';
+  var modeBtns = [1, 2].map(function (h) {
+    return '<button type="button" class="pill' + (cfg.humans === h ? " selB" : "") + '" data-a="humans" data-v="' + h + '">' + (h === 1 ? "Solo" : "Zu zweit") + "</button>";
+  }).join("");
+  var botBtns = "";
+  for (var b = 0; b <= maxBots(cfg.variant, cfg.humans); b++) {
+    botBtns += '<button type="button" class="pill' + (cfg.bots === b ? " selB" : "") + '" data-a="bots" data-v="' + b + '" style="min-width:34px">' + b + "</button>";
+  }
+  var diffBtns = ["Leicht", "Mittel", "Schwer"].map(function (dn, di) {
+    return '<button type="button" class="pill' + (cfg.difficulty === di ? " selR" : "") + '" data-a="diff" data-v="' + di + '">' + dn + "</button>";
+  }).join("");
+  var roundsBtns = [3, 5, 8].map(function (r) {
+    return '<button type="button" class="pill' + (cfg.rounds === r ? " selY" : "") + '" data-a="rounds" data-v="' + r + '">' + r + "</button>";
+  }).join("");
+  var setBtns = sets.map(function (set) {
+    return '<button type="button" class="pill small' + (cfg.setId === set.id ? " selG" : "") + '" data-a="set" data-id="' + set.id + '">' + esc(set.name) + "</button>";
+  }).join("");
+  var meaningInfo = sel.meanings && Object.keys(sel.meanings).length > 0 ? " · Begriffe mit Bedeutungen" : "";
+  return '<div class="wrap">' +
+    '<h1>Doppelt<span style="color:var(--blue)">.</span></h1>' +
+    '<p class="sub">Das Beobachtungs- und Reaktionsspiel: allein gegen Bots oder zu zweit am selben Gerät. Je zwei Karten haben immer genau ein gemeinsames Symbol, wer es zuerst findet, gewinnt.</p>' +
+    '<div class="sect"><h2>Variante</h2><div class="grid2">' + tiles + rulesTile + "</div></div>" +
+    '<div class="sect"><h2>Spieler</h2><div class="setbox">' +
+    '<div class="lblrow"><span class="lbl">Modus</span>' + modeBtns + "</div>" +
+    '<div class="lblrow"><span class="lbl">Bots</span>' + botBtns + (maxBots(cfg.variant, cfg.humans) === 0 ? '<span class="note">Diese Variante läuft zu zweit ohne Bots.</span>' : "") + "</div>" +
+    '<div class="lblrow"><span class="lbl">Bot-Stärke</span>' + diffBtns + "</div>" +
+    (cfg.variant === "kartoffel" ? '<div class="lblrow"><span class="lbl">Runden</span>' + roundsBtns + "</div>" : "") +
+    "</div></div>" +
+    '<div class="sect"><h2>Symbole</h2><div class="setbox">' +
+    '<div class="lblrow">' + setBtns + "</div>" +
+    '<div class="links"><span class="info">' + N + " Karten · je " + (order + 1) + " Symbole pro Karte" + meaningInfo +
+    (sel.symbols.length > N ? " · es werden die ersten " + N + " Symbole genutzt" : "") + "</span>" +
+    '<button type="button" class="btn" data-a="screensets">Sets verwalten</button></div>' +
+    "</div></div>" +
+    '<div class="sect"><button type="button" class="btn primary wide" data-a="start">▶ Spiel starten</button></div>' +
+    "</div>";
+}
+
+function rulesHTML(highlight, closeAction) {
+  var ordered = VARIANTS.slice();
+  if (highlight) {
+    ordered.sort(function (a, b) { return (a.id === highlight ? -1 : b.id === highlight ? 1 : 0); });
+  }
+  var blocks = ordered.map(function (v) {
+    return '<div class="gcol" style="border-color:' + v.color + '55;background:' + v.color + '10">' +
+      '<div class="gtitle">' + v.icon + ' <span style="color:' + v.color + '">' + esc(v.name) + "</span></div>" +
+      "<p>" + esc(RULES[v.id]) + "</p></div>";
+  }).join("");
+  var intro = '<div class="gcol" style="border-color:var(--line);background:var(--panel)"><p>Doppelt besteht aus Karten mit je 8 Symbolen. Egal welche zwei Karten man vergleicht: Es stimmt immer genau ein Symbol überein. Statt es laut zu benennen, tippst du es in der App an. Bei Gleichstand entscheidet in der echten Partie ein Duell: zwei Karten aufdecken, wer das gemeinsame Symbol zuerst benennt, gewinnt.</p></div>';
+  return '<div class="ruleswrap">' +
+    (closeAction
+      ? '<div class="back"><button type="button" class="btn" data-a="' + closeAction + '">Schließen</button></div>' +
+        '<div style="margin:0 4px 10px"><h1 style="font-size:24px">Regeln</h1></div>'
+      : '<div class="back"><button type="button" class="btn" data-a="home">Zurück</button></div><div style="margin:0 4px 10px"><h1 style="font-size:24px">Regeln</h1></div>') +
+    intro + blocks + "</div>";
+}
+
+function setsHTML() {
+  if (setEditor) {
+    var parsed = parseSetLines(setEditor.text);
+    var order = pickOrder(parsed.symbols.length);
+    var prev = "";
+    if (order > 0) {
+      var pdeck = buildDeck(order);
+      var pcard = pdeck[(parsed.symbols.length * 7919) % pdeck.length];
+      prev = '<div class="preview" id="setprev"><span class="info">Vorschau</span>' + cardHTML(pcard, "min(55vw, 220px)", {}, pdeck, parsed.symbols) + "</div>";
+    }
+    return '<div class="wrap">' +
+      '<div class="links"><h1 style="font-size:24px">' + (setEditor.editId === "new" ? "Neues Set" : "Set bearbeiten") + '</h1><button type="button" class="btn" data-a="setcancel">Abbrechen</button></div>' +
+      '<div class="sect"><input class="inp" id="setname" data-a="setname" value="' + esc(setEditor.name) + '" placeholder="Name, z.B. Schulfächer"></div>' +
+      '<div class="sect"><textarea class="ta" id="settext" data-a="settext" rows="10" placeholder="Ein Begriff pro Zeile.&#10;Mit Bedeutung: Begriff | Bedeutung&#10;z.B.: sin | Gegenkathete durch Hypotenuse&#10;oder einfach: 🚀 🤖 👾">' + esc(setEditor.text) + "</textarea></div>" +
+      '<div class="lblrow"><span class="info" id="setinfo">' + parsed.symbols.length + " Symbole (Doppelte werden entfernt)" +
+      (parsed.count > 0 ? " · " + parsed.count + " mit Bedeutung" : "") + "</span>" +
+      (order > 0 ? '<span class="info">' + (order * order + order + 1) + " Karten · je " + (order + 1) + " Symbole pro Karte</span>" : '<span class="info" style="color:var(--red)">Mindestens 7 Symbole nötig</span>') + "</div>" +
+      '<div class="sect">' + prev + "</div>" +
+      '<div class="btnrow"><button type="button" class="btn green grow" data-a="setsave"' + (!setEditor.name.trim() || order === 0 ? " disabled" : "") + '>Speichern</button>' +
+      (setEditor.editId !== "new"
+        ? '<button type="button" class="btn redt" data-a="setdel">Löschen</button>'
+        : '<button type="button" class="btn" data-a="setexample">Beispiel laden</button>') +
+      "</div></div>";
+  }
+  var rows = allSets().map(function (set) {
+    var inf = set.symbols.length + " Symbole" +
+      (set.meanings && Object.keys(set.meanings).length > 0 ? " · mit Bedeutungen" : "") + " · " +
+      (function () { var o = pickOrder(set.symbols.length); return o ? o * o + o + 1 + " Karten" : "zu wenige"; })();
+    return '<div class="setrow"><div><div class="snm">' + esc(set.name) + (set.custom ? ' <span class="own">eigenes</span>' : "") + '</div><div class="sinf">' + esc(inf) + "</div></div>" +
+      (set.custom ? '<button type="button" class="btn" data-a="setedit" data-id="' + set.id + '">Bearbeiten</button>' : "") + "</div>";
+  }).join("");
+  return '<div class="wrap">' +
+    '<div class="links"><h1 style="font-size:24px">Symbol-Sets</h1><button type="button" class="btn" data-a="home">Zurück</button></div>' +
+    '<div class="sect"><button type="button" class="btn primary wide" data-a="setnew">+ Neues Set</button></div>' +
+    '<div class="sect" style="display:flex;flex-direction:column;gap:8px">' + rows + "</div></div>";
+}
+
+function chipsHTML() {
+  var V = cfg.variant;
+  return s.players.map(function (pl) {
+    var value;
+    if (V === "turm" || V === "brunnen" || V === "geschenk") value = pl.hand.length;
+    else if (V === "kartoffel") value = pl.hand.length + " · vor dir " + pl.collected;
+    else value = pl.collected;
+    return '<span class="chip' + (pl.isBot ? "" : " hum") + '">' + (pl.isBot ? "🤖 " : "👤 ") + esc(pl.name) + ": " + value + "</span>";
+  }).join("");
+}
+
+function buzzersHTML() {
+  var on = !!(s && s.pending);
+  return '<div class="buzzrow">' +
+    '<button type="button" class="buzzer' + (on ? " on" : "") + '" data-a="buzz" data-h="0" style="' + (on ? "background:var(--blue)" : "") + '">🔔 Spieler 1 (oben)</button>' +
+    '<button type="button" class="buzzer' + (on ? " on" : "") + '" data-a="buzz" data-h="1" style="' + (on ? "background:var(--yellow)" : "") + '">🔔 Spieler 2 (unten)</button>' +
+    "</div>";
+}
+
+function locked0() { return s.locks[0] > Date.now(); }
+
+function tableHTML() {
+  var V = cfg.variant;
+  var duoStep = cfg.humans === 2 && duoStepVariant(V);
+  var hiSym = s.pending ? s.pending.sym : null;
+  var out = "";
+  if (V === "turm") {
+    var botCards = s.players.map(function (pl, pi) { return { pl: pl, pi: pi }; })
+      .filter(function (x) { return x.pl.isBot; })
+      .map(function (x) { return zoneHTML(top(x.pl.hand), SIZE_S, { label: x.pl.name, sub: x.pl.hand.length + " Karten" }); }).join("");
+    if (cfg.humans === 1) {
+      out = '<div class="col">' +
+        (botCards ? '<div class="rowwrap">' + botCards + "</div>" : "") +
+        zoneHTML(top(s.middle), SIZE_L, { label: "Mitte", sub: s.middle.length + " Karten" }) +
+        zoneHTML(top(s.players[0].hand), SIZE_L, { label: "Deine Karte", sub: s.players[0].hand.length + " Karten", tap: { owner: 0, h: 0 }, ring: locked0() ? "#FC6255" : null }) +
+        "</div>";
+    } else {
+      out = '<div class="col">' +
+        zoneHTML(top(s.players[humanIdx(0)].hand), SIZE_LD, { label: "Spieler 1 (oben)", tap: { owner: humanIdx(0), h: 0 } }) +
+        zoneHTML(top(s.middle), SIZE_LD, { label: "Mitte", sub: s.middle.length + " Karten" }) +
+        zoneHTML(top(s.players[humanIdx(1)].hand), SIZE_LD, { label: "Spieler 2 (unten)", tap: { owner: humanIdx(1), h: 1 } }) +
+        (botCards ? '<div class="rowwrap">' + botCards + "</div>" : "") +
+        "</div>";
+    }
+  } else if (V === "brunnen") {
+    if (cfg.humans === 1) {
+      out = '<div class="col">' +
+        zoneHTML(top(s.middle), SIZE_L, { label: "Mitte" }) +
+        zoneHTML(top(s.players[0].hand), SIZE_L, { label: "Deine Karte", sub: s.players[0].hand.length + " übrig", tap: { owner: 0, h: 0 }, ring: locked0() ? "#FC6255" : null }) +
+        "</div>";
+    } else {
+      out = '<div class="col">' +
+        zoneHTML(top(s.players[humanIdx(0)].hand), SIZE_LD, { label: "Spieler 1 (oben)", sub: s.players[humanIdx(0)].hand.length + " übrig", tap: { owner: humanIdx(0), h: 0 } }) +
+        zoneHTML(top(s.middle), SIZE_LD, { label: "Mitte" }) +
+        zoneHTML(top(s.players[humanIdx(1)].hand), SIZE_LD, { label: "Spieler 2 (unten)", sub: s.players[humanIdx(1)].hand.length + " übrig", tap: { owner: humanIdx(1), h: 1 } }) +
+        "</div>";
+    }
+  } else if (V === "kartoffel" || V === "geschenk") {
+    var victimZones = s.players.map(function (pl, pi) { return { pl: pl, pi: pi }; })
+      .filter(function (x) { return x.pl.isBot; })
+      .map(function (x) { return zoneHTML(top(x.pl.hand), SIZE_M, { label: x.pl.name, sub: x.pl.hand.length + " Karten", tap: { owner: x.pi }, hi: hiSym }); }).join("");
+    if (cfg.humans === 1) {
+      var ownZone = zoneHTML(top(s.players[0].hand), SIZE_M, { label: "Deine Karte", sub: s.players[0].hand.length + " Karten", ring: locked0() ? "#FC6255" : null });
+      if (V === "kartoffel") {
+        out = '<div class="col">' + ownZone + '<div class="rowwrap">' + victimZones + "</div></div>";
+      } else {
+        out = '<div class="col">' +
+          zoneHTML(top(s.middle), SIZE_L, { label: "Mitte", sub: s.middle.length + " Karten" }) +
+          '<div class="rowwrap">' + victimZones + "</div>" + ownZone + "</div>";
+      }
+    } else {
+      var z1 = humanIdx(0), z2 = humanIdx(1);
+      out = '<div class="col">' +
+        zoneHTML(top(s.players[z1].hand), SIZE_LD, { label: "Spieler 1", sub: s.players[z1].hand.length + " Karten", tap: { owner: z1 }, hi: hiSym }) +
+        (V === "geschenk" ? zoneHTML(top(s.middle), SIZE_LD, { label: "Mitte", sub: s.middle.length + " Karten" }) : "") +
+        zoneHTML(top(s.players[z2].hand), SIZE_LD, { label: "Spieler 2", sub: s.players[z2].hand.length + " Karten", tap: { owner: z2 }, hi: hiSym }) +
+        buzzersHTML() + "</div>";
+    }
+  } else {
+    var grid = s.grid.map(function (c, i) {
+      return cardHTML(c, SIZE_G, { hi: hiSym, tap: { owner: -1, cardIdx: i } }, s.deck, s.sym);
+    }).join("");
+    out = '<div class="col"><div class="g3">' + grid + "</div>" +
+      '<span class="stackinfo">Stapel: ' + s.stack.length + " Karten · " + s.grid.length + " ausgelegt</span>" +
+      (duoStep ? buzzersHTML() : "") + "</div>";
+  }
+  return out;
+}
+
+function bannerHTML() {
+  if (!s) return "";
+  if (s.flashMsg) {
+    var term = "";
+    if (s.flashTerm != null && s.meanings[s.flashTerm]) {
+      term = '<div class="bterm">💡 ' + esc(s.sym[s.flashTerm]) + ": " + esc(s.meanings[s.flashTerm]) + "</div>";
+    }
+    return '<div class="banner"><div class="bpanel">' + esc(s.flashMsg) + term + "</div></div>";
+  }
+  if (s.note) {
+    var cls = s.note.kind === "err" ? "bpanel err" : s.note.kind === "info" ? "bpanel inf" : "bpanel okg";
+    return '<div class="banner"><div class="' + cls + '">' + esc(s.note.msg) + "</div></div>";
+  }
+  return "";
+}
+
+function resultHTML() {
+  if (!s || !s.result) return "";
+  var r = s.result;
+  var rows = r.rows.map(function (row, i) {
+    return '<div class="rrow' + (row.human ? " hum" : "") + '"><span>' + (i === 0 ? "🥇 " : i === 1 ? "🥈 " : i === 2 ? "🥉 " : "") + esc(row.name) + "</span><span>" + esc(row.value) + "</span></div>";
+  }).join("");
+  return '<div class="ovl"><div class="panelwrap"><div class="panel">' +
+    '<div class="big">🎉</div><h3>' + (r.tie ? "Gleichstand!" : (r.winner === "Du" ? "Du gewinnst!" : esc(r.winner) + " gewinnt!")) + "</h3>" +
+    (r.sub ? '<p class="psub">' + esc(r.sub) + "</p>" : "") +
+    rows +
+    '<div class="btnrow"><button type="button" class="btn primary grow" data-a="restart">Nochmal</button>' +
+    '<button type="button" class="btn" data-a="home">Menü</button></div>' +
+    "</div></div></div>";
+}
+
+function gameHTML() {
+  var vm = VARIANTS.filter(function (v) { return v.id === cfg.variant; })[0];
+  var roundInfo = cfg.variant === "kartoffel" && s ? " · Runde " + Math.min(s.round, s.cfg.rounds) + "/" + s.cfg.rounds : "";
+  return '<div class="game">' +
+    '<div class="hdr">' +
+    '<button type="button" class="hbtn" data-a="home">✕ Menü</button>' +
+    '<div class="hname"><span class="vic">' + vm.icon + '</span><div><div class="vt">' + esc(vm.name) + '</div><div class="vs">' + esc(symset().name) + roundInfo + "</div></div></div>" +
+    '<button type="button" class="hbtn" data-a="gamerules">? Regeln</button>' +
+    "</div>" +
+    '<div class="chips">' + chipsHTML() + "</div>" +
+    '<div class="hint">' + (cfg.humans === 1 ? HINT_SOLO[cfg.variant] : HINT_DUO[cfg.variant]) + "</div>" +
+    '<div class="table">' + tableHTML() + "</div>" +
+    bannerHTML() +
+    (showRulesOverlay ? '<div class="ovl" style="z-index:35">' + rulesHTML(cfg.variant, "gamerulesclose") + "</div>" : "") +
+    resultHTML() +
+    "</div>";
+}
+
+function renderApp() {
+  var app = document.getElementById("app");
+  if (screen === "home") app.innerHTML = homeHTML();
+  else if (screen === "rules") app.innerHTML = rulesHTML(null, null);
+  else if (screen === "sets") app.innerHTML = setsHTML();
+  else if (screen === "game") app.innerHTML = gameHTML();
+}
+
+/* ============ Ereignis-Verarbeitung ============ */
+
+function onSymTap(el) {
+  if (!s || s.phase !== "claim") return;
+  var symId = parseInt(el.getAttribute("data-sym"), 10);
+  var owner = parseInt(el.getAttribute("data-owner"), 10);
+  var cardIdxAttr = el.getAttribute("data-cardidx");
+  var cardIdx = cardIdxAttr != null ? parseInt(cardIdxAttr, 10) : undefined;
+  var hAttr = el.getAttribute("data-h");
+  var info = { sym: symId, owner: owner };
+  if (cardIdx != null) info.cardIdx = cardIdx;
+  if (hAttr != null) {
+    claim(parseInt(hAttr, 10), info);
+    return;
+  }
+  if (cfg.humans === 2 && duoStepVariant(cfg.variant)) {
+    setPending(info);
+  } else {
+    claim(0, info);
+  }
+}
+
+function handleClick(ev) {
+  var el = ev.target;
+  while (el && el !== document.body) {
+    if (el.dataset && el.dataset.a) {
+      var a = el.dataset.a;
+      if (a === "sym") { onSymTap(el); return; }
+      if (a === "variant") { patchCfg({ variant: el.dataset.id }); renderApp(); return; }
+      if (a === "humans") { patchCfg({ humans: parseInt(el.dataset.v, 10) }); renderApp(); return; }
+      if (a === "bots") { patchCfg({ bots: parseInt(el.dataset.v, 10) }); renderApp(); return; }
+      if (a === "diff") { cfg = Object.assign({}, cfg, { difficulty: parseInt(el.dataset.v, 10) }); renderApp(); return; }
+      if (a === "rounds") { cfg = Object.assign({}, cfg, { rounds: parseInt(el.dataset.v, 10) }); renderApp(); return; }
+      if (a === "set") { cfg = Object.assign({}, cfg, { setId: el.dataset.id }); renderApp(); return; }
+      if (a === "screenrules") { screen = "rules"; renderApp(); return; }
+      if (a === "screensets") { screen = "sets"; setEditor = null; renderApp(); return; }
+      if (a === "home") { clearTimeout(flashTimer); clearBotTimers(); screen = "home"; showRulesOverlay = false; s = null; renderApp(); return; }
+      if (a === "start") { startGame(); return; }
+      if (a === "restart") { startGame(); return; }
+      if (a === "gamerules") { showRulesOverlay = true; renderApp(); return; }
+      if (a === "gamerulesclose") { showRulesOverlay = false; renderApp(); return; }
+      if (a === "buzz") {
+        if (s && s.pending) {
+          var pd = s.pending;
+          claim(parseInt(el.dataset.h, 10), pd);
+        }
+        return;
+      }
+      if (a === "setnew") { setEditor = { editId: "new", name: "", text: "" }; renderApp(); return; }
+      if (a === "setedit") {
+        var set = null;
+        for (var i = 0; i < customSets.length; i++) if (customSets[i].id === el.dataset.id) { set = customSets[i]; break; }
+        if (set) {
+          setEditor = {
+            editId: set.id,
+            name: set.name,
+            text: set.symbols.map(function (sym) { return (set.meanings && set.meanings[sym]) ? sym + " | " + set.meanings[sym] : sym; }).join("\n")
+          };
+          renderApp();
+        }
+        return;
+      }
+      if (a === "setsave") { saveEditorSet(); return; }
+      if (a === "setcancel") { setEditor = null; renderApp(); return; }
+      if (a === "setdel") {
+        if (setEditor) {
+          customSets = customSets.filter(function (x) { return x.id !== setEditor.editId; });
+          persistCustomSets();
+          setEditor = null;
+          renderApp();
+        }
+        return;
+      }
+      if (a === "setexample") {
+        if (setEditor) { setEditor.text = EXAMPLE_SET.join("\n"); renderApp(); }
+        return;
+      }
+      return;
+    }
+    el = el.parentNode;
+  }
+}
+
+function handleInput(ev) {
+  var el = ev.target;
+  if (!el || !el.dataset || !el.dataset.a) return;
+  if (el.dataset.a === "setname" && setEditor) {
+    setEditor.name = el.value;
+    updateSetEditorInfo(false);
+  } else if (el.dataset.a === "settext" && setEditor) {
+    setEditor.text = el.value;
+    updateSetEditorInfo(true);
+  }
+}
+
+function updateSetEditorInfo(replacePreview) {
+  var parsed = parseSetLines(setEditor.text);
+  var order = pickOrder(parsed.symbols.length);
+  var info = document.getElementById("setinfo");
+  if (info) {
+    info.textContent = parsed.symbols.length + " Symbole (Doppelte werden entfernt)" + (parsed.count > 0 ? " · " + parsed.count + " mit Bedeutung" : "");
+  }
+  if (replacePreview) {
+    var prev = document.getElementById("setprev");
+    if (prev) {
+      if (order > 0) {
+        var pdeck = buildDeck(order);
+        var pcard = pdeck[(parsed.symbols.length * 7919) % pdeck.length];
+        prev.innerHTML = '<span class="info">Vorschau</span>' + cardHTML(pcard, "min(55vw, 220px)", {}, pdeck, parsed.symbols);
+      } else {
+        prev.innerHTML = '<span class="info">Mindestens 7 Symbole nötig</span>';
+      }
+    }
+  }
+}
+
+/* ============ Start ============ */
+
+function boot() {
+  customSets = loadCustomSets();
+  document.addEventListener("click", handleClick);
+  document.addEventListener("input", handleInput);
+  renderApp();
+}
+
+if (typeof document !== "undefined" && document.getElementById) {
+  boot();
+}
+</script>
+</body>
+</html>

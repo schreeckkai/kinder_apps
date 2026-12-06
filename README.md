@@ -34,6 +34,17 @@ Jedes Spiel hat 3 Level, Sterne werden gesammelt, die Recheneule liest jede Anwe
 - Jede Aufgabe wird vorgelesen (abschaltbar über den 🔊 Knopf)
 - Autos als Vektorgrafik mit Neon-Rückleuchten und Auspuffflammen, sie neigen sich beim Spurwechsel
 
+## 🎯 Doppelt
+
+[`Doppelt.html`](Doppelt.html): Reaktions- und Beobachtungsspiel nach dem Dobble-Prinzip. Je zwei Karten haben immer genau ein gemeinsames Symbol, wer es zuerst findet und benennt, gewinnt. Alle fünf offiziellen Spielvarianten sind enthalten: **Der Turm**, **Der Brunnen**, **Heiße Kartoffel**, **Das vergiftete Geschenk** und **Drilling**.
+
+- Allein gegen 1 bis 3 Bots (Leicht, Mittel, Schwer) oder zu zweit am selben Gerät mit Buzzer-Prinzip
+- Falsche Tipps sperren kurz, Bots reagieren mit realistischen Verzögerungen
+- 5 Symbol-Sets: Klassik, Tiere, Essen & Trinken, Mathe & Physik, Mathe-Begriffe (klein)
+- Lernmodus: Beim Set Mathe & Physik erscheint beim Finden jedes Symbols seine Bedeutung, z.B. „sin: Gegenkathete durch Hypotenuse“ oder „∫: Integral, Flächeninhalt unter einer Kurve“
+- Eigene Symbol-Sets anlegen, auch mit Bedeutungen („Begriff | Bedeutung“ pro Zeile), werden im Browser gespeichert
+- Mathematisch korrekt gebaut: projektive Ebene der Ordnung 7, also 57 Karten mit je 8 Symbolen, und je zwei Karten teilen genau ein gemeinsames Symbol
+
 ### Direkt spielen über GitHub Pages
 
 1. Im Repository **Settings → Pages** öffnen
@@ -42,6 +53,7 @@ Jedes Spiel hat 3 Level, Sterne werden gesammelt, die Recheneule liest jede Anwe
    `https://schreeckkai.github.io/kinder_apps/Parkplatz_Puzzle.html`
    `https://schreeckkai.github.io/kinder_apps/Zahlenbloecke_Recheneule.html`
    `https://schreeckkai.github.io/kinder_apps/Mathe_Rennen.html`
+   `https://schreeckkai.github.io/kinder_apps/Doppelt.html`
 
 Alternativ: Datei über den Direktlink öffnen, `Raw`-Ansicht wählen, herunterladen und im Browser öffnen.
 
