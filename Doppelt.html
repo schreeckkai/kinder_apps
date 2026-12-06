@@ -106,10 +106,12 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)
   try {
     var el = document.getElementById("app");
     if (el) el.innerHTML = '<div class="boot">Spiel startet …</div>';
-    window.onerror = function (m) {
+    window.onerror = function (m, src, line, col) {
       try {
+        var info = String(m).replace(/[<>]/g, "");
+        try { if (line) info += " | Zeile " + line + (col ? ", Spalte " + col : ""); } catch (e4) {}
         var e2 = document.getElementById("app");
-        if (e2) e2.innerHTML = '<div class="boot">⚠️ Doppelt konnte nicht starten.<br><small>' + String(m).replace(/[<>]/g, "") + '</small></div>';
+        if (e2) e2.innerHTML = '<div class="boot">⚠️ Doppelt konnte nicht starten.<br><small>' + info + '</small></div>';
       } catch (e3) {}
       return true;
     };
