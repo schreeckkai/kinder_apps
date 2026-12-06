@@ -4,7 +4,7 @@ Kleine Spiele und Apps für meine Tochter und die Patenkinder. Jede App ist eine
 
 ## 🚗 Parkplatz-Puzzle
 
-[`Parkplatz_Puzzle.html`](Parkplatz_Puzzle.html) – Parkplatz-Schiebepuzzle im Rush-Hour-Prinzip: Autos und Lkw können nur vorwärts und rückwärts fahren. Schiebe sie so hin und her, dass das rote Auto die Ausfahrt rechts erreicht.
+[`Parkplatz_Puzzle.html`](https://schreeckkai.github.io/kinder_apps/Parkplatz_Puzzle.html) – Parkplatz-Schiebepuzzle im Rush-Hour-Prinzip: Autos und Lkw können nur vorwärts und rückwärts fahren. Schiebe sie so hin und her, dass das rote Auto die Ausfahrt rechts erreicht.
 
 - **360 Level** in 6 Stufen (Warm-up → Fuchs → Profi → Knifflig → Schwer → Meister), alle per BFS-Solver generiert und garantiert lösbar
 - Fahrzeuge mit dem Finger ziehen oder antippen und mit Pfeiltasten fahren
@@ -13,7 +13,7 @@ Kleine Spiele und Apps für meine Tochter und die Patenkinder. Jede App ist eine
 
 ## 🦉 Zahlenblöcke & Recheneule
 
-[`Zahlenbloecke_Recheneule.html`](Zahlenbloecke_Recheneule.html) – Lernapp-Welt für die 1. Klasse mit 6 Spielen, gebaut nach den besten Ideen aus internationalen Mathe-Schulbüchern (siehe [mathe-buecher-der-welt/](mathe-buecher-der-welt/)):
+[`Zahlenbloecke_Recheneule.html`](https://schreeckkai.github.io/kinder_apps/Zahlenbloecke_Recheneule.html) – Lernapp-Welt für die 1. Klasse mit 6 Spielen, gebaut nach den besten Ideen aus internationalen Mathe-Schulbüchern (siehe [mathe-buecher-der-welt/](mathe-buecher-der-welt/)):
 
 - 🇸🇬 **Zerlege-Insel**: Number Bonds wie in Singapur – Zahlen zerlegen, Zahlenhaus, „verliebte Zahlen“ zur 10
 - 🇳🇱 **Zahlenstrahl-Sprünge**: der Frosch springt Plus- und Minusaufgaben, Stufe 3 mit leerem Zahlenstrahl wie in den Niederlanden
@@ -26,7 +26,7 @@ Jedes Spiel hat 3 Level, Sterne werden gesammelt, die Recheneule liest jede Anwe
 
 ## 🏁 Mathe-Rennen
 
-[`Mathe_Rennen.html`](Mathe_Rennen.html) – Schnell-Entscheidungs-Rennen für die 1. Klasse mit der Retrowave-Grafik aus dem großen Mathe-Racer: Vor jedem der 10 Tore erscheint eine Aufgabe, und das Auto muss schnell in die Spur mit der richtigen Antwort gelenkt werden. Richtig bedeutet Vollgas, falsch heißt: Der Rivale zieht vorbei. Wer zuerst im Ziel ist, gewinnt.
+[`Mathe_Rennen.html`](https://schreeckkai.github.io/kinder_apps/Mathe_Rennen.html) – Schnell-Entscheidungs-Rennen für die 1. Klasse mit der Retrowave-Grafik aus dem großen Mathe-Racer: Vor jedem der 10 Tore erscheint eine Aufgabe, und das Auto muss schnell in die Spur mit der richtigen Antwort gelenkt werden. Richtig bedeutet Vollgas, falsch heißt: Der Rivale zieht vorbei. Wer zuerst im Ziel ist, gewinnt.
 
 - 5 Strecken: ➕ Plus bis 10, ➕ Plus bis 20 (mit Zehnerübergang), ➖ Minus bis 20, ⚖️ Welche Zahl ist am größten?, 🎲 Alles gemischt
 - 3 Tempi: Entspannt, Normal, Turbo
@@ -36,7 +36,7 @@ Jedes Spiel hat 3 Level, Sterne werden gesammelt, die Recheneule liest jede Anwe
 
 ## 🎯 Doppelt
 
-[`Doppelt.html`](Doppelt.html): Reaktions- und Beobachtungsspiel nach dem Dobble-Prinzip. Je zwei Karten haben immer genau ein gemeinsames Symbol, wer es zuerst findet und benennt, gewinnt. Alle fünf offiziellen Spielvarianten sind enthalten: **Der Turm**, **Der Brunnen**, **Heiße Kartoffel**, **Das vergiftete Geschenk** und **Drilling**.
+[`Doppelt.html`](https://schreeckkai.github.io/kinder_apps/Doppelt.html): Reaktions- und Beobachtungsspiel nach dem Dobble-Prinzip. Je zwei Karten haben immer genau ein gemeinsames Symbol, wer es zuerst findet und benennt, gewinnt. Alle fünf offiziellen Spielvarianten sind enthalten: **Der Turm**, **Der Brunnen**, **Heiße Kartoffel**, **Das vergiftete Geschenk** und **Drilling**.
 
 - Allein gegen 1 bis 3 Bots (Leicht, Mittel, Schwer) oder zu zweit am selben Gerät mit Buzzer-Prinzip
 - Falsche Tipps sperren kurz, Bots reagieren mit realistischen Verzögerungen
@@ -47,9 +47,7 @@ Jedes Spiel hat 3 Level, Sterne werden gesammelt, die Recheneule liest jede Anwe
 
 ### Direkt spielen über GitHub Pages
 
-1. Im Repository **Settings → Pages** öffnen
-2. Bei **Source** den Branch `main` und das Root-Verzeichnis wählen
-3. Danach sind die Apps erreichbar unter:
+GitHub Pages ist aktiviert, die Apps laufen direkt im Browser (auch offline, sobald die Seite geladen wurde):
    `https://schreeckkai.github.io/kinder_apps/Parkplatz_Puzzle.html`
    `https://schreeckkai.github.io/kinder_apps/Zahlenbloecke_Recheneule.html`
    `https://schreeckkai.github.io/kinder_apps/Mathe_Rennen.html`

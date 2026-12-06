@@ -9,6 +9,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:15px;text-align:center;padding:24px;line-height:1.7}
 button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit;padding:0}
 .wrap{max-width:680px;margin:0 auto;padding:20px 16px}
 h1{font-size:34px;margin:0 0 2px;font-weight:900;letter-spacing:-.02em}
@@ -97,9 +98,19 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="boot">Doppelt wird geladen …</div></div>
+<noscript><div class="boot">Für dieses Spiel muss JavaScript aktiviert sein.</div></noscript>
 <script>
 "use strict";
+function showFatal(msg) {
+  try {
+    var el = document.getElementById("app");
+    if (el) el.innerHTML = '<div class="boot">⚠️ Doppelt konnte nicht starten.<br><small>' + String(msg).replace(/[<>]/g, "") + '</small></div>';
+  } catch (e) {}
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("error", function (ev) { showFatal((ev && ev.message) || "Unbekannter Fehler"); });
+}
 
 /* ============ Utilities ============ */
 
@@ -1225,7 +1236,7 @@ function boot() {
 }
 
 if (typeof document !== "undefined" && document.getElementById) {
-  boot();
+  try { boot(); } catch (e) { showFatal(e && e.message ? e.message : String(e)); }
 }
 </script>
 </body>
